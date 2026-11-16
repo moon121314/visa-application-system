@@ -1,0 +1,176 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} · Visa Consultancy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-primary      { background-color: #059669; }
+        .bg-primary-dark { background: linear-gradient(160deg, #064e3b 0%, #065f46 50%, #047857 100%); }
+        .text-primary    { color: #047857; }
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+        .nav-item { transition: background 0.15s; border-left: 3px solid transparent; }
+        .nav-item:hover { background: rgba(255,255,255,0.06); }
+        .nav-item.active { background: rgba(255,255,255,0.1); border-left-color: #fff; }
+        html.dark body { background: #0f172a; color: #e2e8f0; }
+        html.dark .bg-white { background: #1e293b; }
+        html.dark .bg-gray-50 { background: #0f172a; }
+        html.dark .text-slate-800 { color: #e2e8f0; }
+        html.dark .text-slate-700 { color: #cbd5e1; }
+        html.dark .text-slate-600 { color: #94a3b8; }
+        html.dark .border-slate-200 { border-color: #334155; }
+        html.dark .border-slate-300 { border-color: #475569; }
+        html.dark .bg-slate-50 { background: #1e293b; }
+        html.dark .bg-slate-100 { background: #334155; }
+        .select2-container--default .select2-selection--single { height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
+        .select2-selection__rendered { line-height: 36px !important; padding-left: 10px !important; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="h-full bg-gray-50">
+
+<aside id="sidebar" class="fixed top-0 left-0 h-screen w-64 bg-primary-dark text-white z-50 -translate-x-full lg:translate-x-0 flex flex-col transition-transform duration-200 shadow-2xl">
+    <div class="h-16 flex items-center px-5 border-b border-white/10 flex-shrink-0">
+        <a href="{% url 'agency_dashboard' %}" class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center font-bold">V</div>
+            <div>
+                <div class="font-bold text-sm leading-tight">Visa Consultancy</div>
+                <div class="text-[10px] text-white/50 uppercase tracking-widest">Admin Panel</div>
+            </div>
+        </a>
+    </div>
+
+    <div class="px-5 py-4 border-b border-white/10 flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold">{{ user.username|first|upper }}</div>
+            <div class="flex-1 min-w-0">
+                <div class="text-sm font-semibold truncate">{{ user.get_full_name|default:user.username }}</div>
+                <div class="text-[11px] text-white/50">{% if user.is_superuser %}Root Admin{% else %}Staff{% endif %}</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto sidebar-scroll py-3 space-y-0.5">
+        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2">Main Menu</div>
+        
+        <a href="{% url 'agency_dashboard' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'agency_dashboard' %}active{% endif %}">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Dashboard</span>
+        </a>
+        
+        <a href="{% url 'application_list' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'application_list' or 'application' in request.path %}active{% endif %}">
+            <i data-lucide="folder-open" class="w-5 h-5"></i><span>Application List</span>
+        </a>
+
+        {% if user.is_superuser %}
+        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2 mt-4">Root Admin</div>
+        <a href="{% url 'manage_companies' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if 'companies' in request.path %}active{% endif %}">
+            <i data-lucide="building-2" class="w-5 h-5"></i><span>Manage Companies</span>
+        </a>
+        {% endif %}
+
+        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2 mt-4">Management</div>
+        
+        {% if user.is_superuser or user.membership.role == "admin" %}
+        <a href="{% url 'manage_staff' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if 'staff' in request.path %}active{% endif %}">
+            <i data-lucide="users" class="w-5 h-5"></i><span>Staff Management</span>
+        </a>
+        {% endif %}
+
+        <a href="{% url 'manage_checklist' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if 'checklist' in request.resolver_match.url_name %}active{% endif %}">
+            <i data-lucide="file-check" class="w-5 h-5"></i><span>Checklists</span>
+        </a>
+        <a href="{% url 'frontend_settings' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'frontend_settings' %}active{% endif %}">
+            <i data-lucide="settings" class="w-5 h-5"></i><span>Frontend Settings</span>
+        </a>
+
+        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2 mt-4">System</div>
+        
+        <a href="{% url 'django_admin_embed' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'django_admin_embed' %}active{% endif %}">
+            <i data-lucide="database" class="w-5 h-5"></i><span>Django Admin</span>
+        </a>
+        
+        <a href="/" target="_blank" class="nav-item flex items-center gap-3 px-5 py-3 text-sm">
+            <i data-lucide="external-link" class="w-5 h-5"></i><span>Public Site</span>
+        </a>
+    </nav>
+
+    <div class="px-5 py-4 border-t border-white/10 flex-shrink-0 mt-auto">
+        <form method="post" action="{% url 'admin_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="flex items-center gap-2 text-sm text-white/70 hover:text-white w-full transition-colors">
+                <i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>
+
+<div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+<div class="lg:ml-64 min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <button id="sidebarToggle" class="lg:hidden p-2 hover:bg-slate-100 rounded">
+                <i data-lucide="menu" class="w-5 h-5 text-slate-700"></i>
+            </button>
+            <div>
+                <h1 class="text-base font-semibold text-slate-800">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="themeToggle" class="p-2 hover:bg-slate-100 rounded" title="Toggle theme">
+                <i data-lucide="moon" class="w-5 h-5 text-slate-700"></i>
+            </button>
+            <div class="w-9 h-9 rounded-full bg-primary-dark text-white flex items-center justify-center font-semibold text-sm">
+                {{ user.username|first|upper }}
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 p-4 lg:p-6 bg-gray-50">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-warning{% endif %} mb-4">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="px-4 lg:px-6 py-3 text-center text-xs text-slate-500 border-t border-slate-200 bg-white mt-auto">
+        &copy; {% now "Y" %} Visa Consultancy &middot; Admin Panel v1.0
+    </footer>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    lucide.createIcons();
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-full');
+        overlay.classList.toggle('hidden');
+    });
+    overlay?.addEventListener('click', () => {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+    });
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    document.getElementById('themeToggle')?.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

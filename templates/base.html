@@ -1,0 +1,116 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% trans "Visa Application" %}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+<header class="site-header">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+
+        <a href="/" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+            {% if company %}
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="h-10 w-auto object-contain bg-white rounded p-1 shadow-sm">
+                {% else %}
+                    <div class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center font-bold text-white">
+                        {{ company.name|first|upper }}
+                    </div>
+                {% endif %}
+                <span class="text-xl font-bold text-white tracking-tight">{{ company.name }}</span>
+            {% else %}
+                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M21,16V14L13,9V3.5A1.5,1.5 0 0,0 11.5,2A1.5,1.5 0 0,0 10,3.5V9L2,14V16L10,13.5V19L8,20.5V22L11.5,21L15,22V20.5L13,19V13.5L21,16Z" /></svg>
+                <span class="text-xl font-bold text-white tracking-tight">Visa Portal</span>
+            {% endif %}
+        </a>
+
+        <nav class="flex gap-4 text-sm items-center">
+            {% if company %}
+                <a href="{% url 'visa_apply' company.slug %}" class="text-emerald-100 hover:text-white font-medium transition-colors">{% trans "Apply for Visa" %}</a>
+                <a href="{% url 'track_application' company.slug %}" class="text-emerald-100 hover:text-white font-medium transition-colors">{% trans "Check Status" %}</a>
+            {% endif %}
+
+            {% get_current_language as CURRENT_LANG %}
+            {% get_available_languages as AVAILABLE_LANGUAGES %}
+
+            <div class="lang-slider {% if CURRENT_LANG != 'en' %}bn-active{% endif %}" id="langSlider" role="group" aria-label="{% trans 'Language' %}">
+                <span class="lang-slider-thumb" aria-hidden="true"></span>
+                {% for lang_code, lang_name in AVAILABLE_LANGUAGES %}
+                <a href="{% url 'switch_language_redirect' lang_code %}?next={{ request.get_full_path|urlencode }}"
+                   class="lang-slider-btn {% if CURRENT_LANG == lang_code %}active{% endif %}"
+                   data-lang="{{ lang_code }}"
+                   {% if CURRENT_LANG == lang_code %}aria-current="true"{% endif %}>
+                    {{ lang_name }}
+                </a>
+                {% endfor %}
+            </div>
+
+            {# STAGE 4 EDIT: Added Public Links and Companies nav entries below #}
+            {% if user.is_staff and '/admin-panel/' in request.path %}
+                <a href="/admin-panel/dashboard/" class="bg-emerald-800 px-4 py-2 rounded-lg text-white hover:bg-emerald-700 ml-2 transition-colors">{% trans "Dashboard" %}</a>
+                <a href="/admin-panel/public-links/" class="text-emerald-100 hover:text-white ml-2">Public Links</a>
+                {% if user.is_superuser %}
+                <a href="/admin-panel/companies/" class="text-emerald-100 hover:text-white ml-2">Companies</a>
+                {% endif %}
+                <a href="/admin-panel/logout/" class="text-emerald-100 hover:text-white ml-2">{% trans "Logout" %}</a>
+            {% else %}
+                <a href="/admin-panel/login/" class="bg-emerald-500 hover:bg-emerald-400 px-4 py-2 rounded-lg text-white ml-2 font-medium transition-colors shadow-sm">{% trans "Staff Login" %}</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    {% if messages %}
+        <div class="mb-4 space-y-2">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-warning{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-gray-200 bg-white mt-auto">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center text-sm text-gray-600">
+        <p>&copy; {% now "Y" %} {% if company %}{{ company.name }}{% else %}Visa Portal{% endif %}. All rights reserved.</p>
+        <p class="mt-2 md:mt-0">Designed and Developed by IGL Web Ltd</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var slider = document.getElementById("langSlider");
+    if (!slider) return;
+    var btns = slider.querySelectorAll(".lang-slider-btn");
+    var secondLang = btns.length > 1 ? btns[1].dataset.lang : null;
+    btns.forEach(function (btn) {
+        btn.addEventListener("click", function (e) {
+            if (this.classList.contains("active")) { e.preventDefault(); return; }
+            e.preventDefault();
+            var goRight = this.dataset.lang === secondLang;
+            slider.classList.toggle("bn-active", goRight);
+            btns.forEach(function (b) { b.classList.remove("active"); b.removeAttribute("aria-current"); });
+            this.classList.add("active");
+            this.setAttribute("aria-current", "true");
+            var href = this.href;
+            setTimeout(function () { window.location.href = href; }, 280);
+        });
+    });
+});
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

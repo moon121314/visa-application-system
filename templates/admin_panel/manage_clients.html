@@ -1,0 +1,63 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load i18n %}
+
+{% block title %}Manage Clients{% endblock %}
+{% block page_title %}Client Directory{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <div>
+        <h2 class="text-xl font-bold text-slate-800">Clients</h2>
+        <p class="text-sm text-slate-500 mt-1">All applicants who have applied through {{ company.name|default:"the platform" }}.</p>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<form method="get" class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm">
+    <div class="flex gap-3">
+        <input type="text" name="q" value="{{ q }}" placeholder="Search by name, phone, or passport..." class="flex-1 border border-slate-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-emerald-500">
+        <button type="submit" class="bg-primary text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">Search</button>
+        {% if q %}
+        <a href="{% url 'manage_clients' %}" class="px-4 py-2 text-sm text-slate-600 border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">Clear</a>
+        {% endif %}
+    </div>
+</form>
+
+<!-- Client Table -->
+<div class="bg-white shadow-sm border border-slate-200 rounded-xl overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs uppercase text-slate-600 border-b border-slate-200">
+                <tr>
+                    <th class="px-5 py-4">Client Name</th>
+                    <th class="px-5 py-4">Phone</th>
+                    <th class="px-5 py-4">Email</th>
+                    <th class="px-5 py-4">Passport</th>
+                    <th class="px-5 py-4">Total Applications</th>
+                    <th class="px-5 py-4 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for client in clients %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-4 font-semibold text-slate-800">{{ client.full_name }}</td>
+                    <td class="px-5 py-4 font-mono text-xs text-slate-700">{{ client.phone }}</td>
+                    <td class="px-5 py-4 text-slate-600">{{ client.email|default:"—" }}</td>
+                    <td class="px-5 py-4 font-mono text-xs text-slate-600">{{ client.passport_number|default:"—" }}</td>
+                    <td class="px-5 py-4">
+                        <span class="px-2.5 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">
+                            {{ client.total_applications }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                        <a href="{% url 'client_detail' client.phone %}" class="text-primary text-xs font-bold hover:underline">View History →</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-12 text-slate-500">No clients found yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

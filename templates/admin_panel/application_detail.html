@@ -1,0 +1,173 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load static %}
+
+{% block title %}Application {{ application.application_number }}{% endblock %}
+{% block page_title %}Application Details{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex justify-between items-center">
+    <a href="{% url 'agency_dashboard' %}" class="text-sm text-slate-500 hover:underline">&larr; Back to Dashboard</a>
+    <div class="flex gap-2">
+        <a href="{% url 'application_print' application.pk %}" target="_blank"
+           class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark">
+            Print Application
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+
+        <!--
+            DYNAMIC SECTIONS — Application Information, Applicant Information,
+            Additional Application Information, Children Information.
+            Sections with no filled fields are omitted entirely by
+            _build_print_sections() in views.py.
+        -->
+        {% for section in sections %}
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 class="text-lg font-semibold text-slate-800 mb-3">{{ section.title }}</h2>
+            <dl class="grid grid-cols-2 gap-4 text-sm">
+                {% for label, value in section.rows %}
+                <div>
+                    <dt class="text-slate-500">{{ label }}</dt>
+                    <dd>{{ value }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+        </div>
+        {% endfor %}
+
+        <!-- CHINA ADDITIONAL INFORMATION (also filtered) -->
+        {% if china_sections %}
+        {% for section in china_sections %}
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 class="text-lg font-semibold text-slate-800 mb-3">{{ section.title }}</h2>
+            <dl class="grid grid-cols-2 gap-4 text-sm">
+                {% for label, value in section.rows %}
+                <div>
+                    <dt class="text-slate-500">{{ label }}</dt>
+                    <dd>{{ value }}</dd>
+                </div>
+                {% endfor %}
+            </dl>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- DOCUMENT CHECKLIST -->
+        {% if snapshots %}
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 class="text-lg font-semibold text-slate-800 mb-3">Document Checklist</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-slate-50 text-left text-xs uppercase text-slate-600">
+                        <tr>
+                            <th class="px-3 py-2">Document</th>
+                            <th class="px-3 py-2">Requirement</th>
+                            <th class="px-3 py-2">Status</th>
+                            <th class="px-3 py-2">Files</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for snap in snapshots %}
+                        <tr class="border-t border-slate-100">
+                            <td class="px-3 py-2">{{ snap.title }}</td>
+                            <td class="px-3 py-2 text-xs">
+                                {% if snap.is_conditional %}Conditional
+                                {% elif snap.is_required %}Mandatory
+                                {% else %}Optional{% endif %}
+                            </td>
+                            <td class="px-3 py-2">{{ snap.get_status_display }}</td>
+                            <td class="px-3 py-2 text-xs">
+                                {% for doc in snap.documents.all %}
+                                <div class="flex items-center gap-2">
+                                    <a href="{% url 'secure_document_download' doc.pk %}"
+                                       class="text-primary hover:underline">Download</a>
+                                    {% if doc.is_verified %}<span class="text-green-600">&check;</span>{% endif %}
+                                </div>
+                                {% empty %}
+                                &mdash;
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- NOTES & HISTORY -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 class="text-lg font-semibold text-slate-800 mb-3">Notes &amp; History</h2>
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-sm font-medium text-slate-700 mb-2">Status History</h3>
+                    <ul class="space-y-2 text-sm">
+                        {% for h in history %}
+                        <li class="border-l-2 border-primary pl-3">
+                            <div>{{ h.previous_status|default:"&empty;" }} &rarr; <strong>{{ h.new_status }}</strong></div>
+                            <div class="text-xs text-slate-500">
+                                {{ h.changed_at|date:"Y-m-d H:i" }}
+                                {% if h.changed_by %}&middot; {{ h.changed_by.username }}{% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="text-slate-400">No history.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-sm font-medium text-slate-700 mb-2">Admin Notes</h3>
+                    <ul class="space-y-2 text-sm">
+                        {% for note in notes %}
+                        <li class="bg-slate-50 p-2 rounded">
+                            <div>{{ note.content }}</div>
+                            <div class="text-xs text-slate-500">
+                                {{ note.created_at|date:"Y-m-d H:i" }}
+                                {% if note.author %}&middot; {{ note.author.username }}{% endif %}
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="text-slate-400">No notes.</li>
+                        {% endfor %}
+                    </ul>
+                    <form method="post" class="mt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_note">
+                        <textarea name="note" rows="2" placeholder="Add a note..."
+                                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+                        <button type="submit"
+                                class="mt-2 bg-primary text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-primary-dark">
+                            Add Note
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR: STATUS UPDATE -->
+    <div class="space-y-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+            <h2 class="text-lg font-semibold text-slate-800 mb-3">Update Status</h2>
+            <form method="post" class="space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_status">
+                <select name="status" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    {% for v, l in status_choices %}
+                    <option value="{{ v }}" {% if application.status == v %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+                <textarea name="status_note" rows="2" placeholder="Note (optional)"
+                          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+                <button type="submit"
+                        class="w-full bg-primary text-white py-2 rounded-lg text-sm font-medium hover:bg-primary-dark">
+                    Update Status
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load i18n %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Create{% endif %} Public Link{% endblock %}
+{% block page_title %}{% if is_edit %}Edit Public Link{% else %}Create Public Link{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6 flex items-center gap-3">
+        <a href="{% url 'manage_public_links' %}" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div>
+            <h2 class="text-xl font-bold text-slate-800">{% if is_edit %}Edit "{{ link.title }}"{% else %}New Public Application Link{% endif %}</h2>
+            <p class="text-sm text-slate-500">{% if is_edit %}Update this link's settings. The token stays the same.{% else %}Create a shareable link. A secure token will be generated automatically.{% endif %}</p>
+        </div>
+    </div>
+
+    {% if is_edit %}
+    <div class="mb-5 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm">
+        <div class="font-semibold text-slate-700 mb-1">Public URL</div>
+        <code class="text-xs bg-white px-2 py-1 rounded font-mono text-emerald-700">/f/{{ link.token }}/</code>
+        <div class="mt-2 text-xs text-slate-500">
+            Submissions so far: <strong>{{ link.submission_count }}</strong>
+            · Created {{ link.created_at|date:"Y-m-d H:i" }}
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 md:p-8 space-y-6">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+                <strong class="block mb-1">Please fix the errors below:</strong>
+                <ul class="list-disc list-inside">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}<li>{{ field|title }}: {{ error }}</li>{% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Link Title *</label>
+            {{ form.title }}
+            <p class="text-xs text-slate-500 mt-1">Something memorable — e.g. "Student Intake 2027" or "UAE Business Visa — Facebook Campaign"</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Expires At (optional)</label>
+                {{ form.expires_at }}
+                <p class="text-xs text-slate-500 mt-1">Leave blank for no expiry. Link stops accepting submissions after this time.</p>
+            </div>
+            <div class="flex items-center pt-6">
+                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                    {{ form.is_active }}
+                    <span>Link is active</span>
+                </label>
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Restrict to Countries (leave blank = all allowed)</label>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-64 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
+                {{ form.countries }}
+            </div>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Restrict to Visa Categories (leave blank = all allowed)</label>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
+                {{ form.categories }}
+            </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-200 flex justify-end gap-3">
+            <a href="{% url 'manage_public_links' %}" class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">Cancel</a>
+            <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-8 py-2.5 rounded-lg font-medium transition-colors shadow-sm">
+                {% if is_edit %}Save Changes{% else %}Create Link{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

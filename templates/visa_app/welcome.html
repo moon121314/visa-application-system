@@ -1,0 +1,85 @@
+{% extends "base.html" %} {% load i18n %} {% block title %}Welcome to the Visa
+Portal{% endblock %} {% block content %}
+<!-- 
+  CONCEPT: Layout Centering
+  We use `min-h-[75vh]` to ensure this page takes up most of the screen height,
+  and `flex items-center justify-center` to perfectly center the white card.
+-->
+<div class="min-h-[75vh] flex flex-col items-center justify-center px-4">
+  <!-- The White Card Container -->
+  <div
+    class="max-w-2xl w-full bg-white p-10 md:p-14 rounded-3xl shadow-2xl border border-slate-100 text-center relative overflow-hidden"
+  >
+    <!-- Decorative Background Element (Subtle) -->
+    <div
+      class="absolute -top-20 -right-20 w-40 h-40 bg-emerald-50 rounded-full opacity-50 blur-2xl"
+    ></div>
+    <div
+      class="absolute -bottom-20 -left-20 w-40 h-40 bg-blue-50 rounded-full opacity-50 blur-2xl"
+    ></div>
+
+    <!-- Logo Icon -->
+    <div
+      class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner"
+    >
+      <svg
+        class="w-10 h-10"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+        ></path>
+      </svg>
+    </div>
+
+    <!-- Headings -->
+    <h1 class="text-3xl font-bold text-slate-800 mb-4 tracking-tight">
+      Welcome to the Visa Portal
+    </h1>
+
+    <!-- Explanatory Text -->
+    <p class="text-slate-500 mb-10 leading-relaxed text-sm md:text-base">
+      This platform is a secure, white-label portal used by registered visa
+      agencies.
+      <br /><br />
+      To apply for a visa or track an existing application, please use the
+      specific application link provided to you by your travel agency. If you do
+      not have a link, please contact your agency directly.
+    </p>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+      <!-- Staff Login Button -->
+      <a
+        href="/admin-panel/login/"
+        class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-700/30 flex items-center justify-center gap-2"
+      >
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+          ></path>
+        </svg>
+        Staff Login
+      </a>
+    </div>
+
+    <!-- Footer Note -->
+    <p class="mt-8 text-xs text-slate-400">
+      Protected by secure OTP verification and data encryption.
+    </p>
+  </div>
+</div>
+{% endblock %}

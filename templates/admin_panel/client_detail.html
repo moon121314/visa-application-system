@@ -1,0 +1,79 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load i18n %}
+
+{% block title %}Client Detail{% endblock %}
+{% block page_title %}Client Application History{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center gap-3">
+    <a href="{% url 'manage_clients' %}" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+    </a>
+    <div>
+        <h2 class="text-xl font-bold text-slate-800">{{ client_info.name }}</h2>
+        <p class="text-sm text-slate-500">{{ client_info.phone }} · {{ client_info.email|default:"No email" }}</p>
+    </div>
+</div>
+
+<!-- Client Info Card -->
+<div class="bg-white rounded-xl border border-slate-200 p-6 mb-6 shadow-sm">
+    <div class="grid md:grid-cols-3 gap-4 text-sm">
+        <div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Phone</div>
+            <div class="font-mono font-semibold text-slate-800">{{ client_info.phone }}</div>
+        </div>
+        <div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Email</div>
+            <div class="text-slate-800">{{ client_info.email|default:"—" }}</div>
+        </div>
+        <div>
+            <div class="text-xs font-bold text-slate-500 uppercase tracking-wide">Passport</div>
+            <div class="font-mono text-slate-800">{{ client_info.passport|default:"—" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Application History -->
+<div class="bg-white shadow-sm border border-slate-200 rounded-xl overflow-hidden">
+    <div class="p-4 border-b border-slate-200 bg-slate-50">
+        <h3 class="font-semibold text-slate-800">Application History</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-white text-left text-xs uppercase text-slate-500 border-b border-slate-200">
+                <tr>
+                    <th class="px-5 py-3">Reference</th>
+                    <th class="px-5 py-3">Country</th>
+                    <th class="px-5 py-3">Visa Type</th>
+                    <th class="px-5 py-3">Submitted</th>
+                    <th class="px-5 py-3">Status</th>
+                    <th class="px-5 py-3 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for app in applications %}
+                <tr class="hover:bg-slate-50">
+                    <td class="px-5 py-3 font-mono text-xs text-primary font-medium">{{ app.application_number }}</td>
+                    <td class="px-5 py-3 font-medium text-slate-800">{{ app.country.name }}</td>
+                    <td class="px-5 py-3 text-slate-600">{{ app.visa_type.name }}</td>
+                    <td class="px-5 py-3 text-xs text-slate-500">{{ app.submitted_at|date:"Y-m-d" }}</td>
+                    <td class="px-5 py-3">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                            {% if app.status == 'approved' %}bg-emerald-100 text-emerald-800
+                            {% elif app.status == 'rejected' %}bg-red-100 text-red-800
+                            {% else %}bg-amber-100 text-amber-800{% endif %}">
+                            {{ app.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-3 text-right">
+                        <a href="{% url 'visa_application_detail' app.pk %}" class="text-primary text-xs font-bold hover:underline">Open</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-12 text-slate-500">No applications on record.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

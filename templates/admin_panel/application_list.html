@@ -1,0 +1,114 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load i18n %}
+
+{% block title %}Application List{% endblock %}
+{% block page_title %}Application List{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    
+    <!-- Filters -->
+    <div class="p-4 border-b border-slate-200 bg-slate-50">
+        <form method="get" class="flex flex-wrap gap-3 items-end w-full">
+            <div class="flex-1 min-w-[200px]">
+                <label class="block text-xs font-medium text-slate-600 mb-1">Search</label>
+                <input type="text" name="q" value="{{ filters.q }}" placeholder="Number / name / phone" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+                <select name="status" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[140px] focus:outline-none focus:border-emerald-500">
+                    <option value="">All Statuses</option>
+                    {% for v, l in status_choices %}
+                    <option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Country</label>
+                <select name="country" id="id_filter_country" class="w-full border border-slate-300 rounded-lg text-sm">
+                    <option value="">All countries</option>
+                    {% for c in countries %}
+                    <option value="{{ c.pk }}" {% if filters.country == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Profile</label>
+                <select name="profile" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[150px] focus:outline-none focus:border-emerald-500">
+                    <option value="">All Profiles</option>
+                    {% for p in profiles %}
+                    <option value="{{ p.pk }}" {% if filters.profile == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="bg-primary text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">Filter</button>
+            <a href="{% url 'application_list' %}" class="px-3 py-2 text-sm text-slate-600 hover:underline border border-slate-300 rounded-lg bg-white">Reset</a>
+        </form>
+    </div>
+    
+    <!-- Table -->
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-slate-100 text-left text-xs uppercase text-slate-600">
+                <tr>
+                    <th class="px-5 py-4">Reference</th>
+                    <th class="px-5 py-4">Applicant</th>
+                    <th class="px-5 py-4">Profile</th>
+                    <th class="px-5 py-4">Country</th>
+                    <th class="px-5 py-4">Docs</th>
+                    <th class="px-5 py-4">Submitted</th>
+                    <th class="px-5 py-4">Status</th>
+                    <th class="px-5 py-4 text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+                {% for app in applications %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-4">
+                        <a href="{% url 'visa_application_detail' app.pk %}" class="font-mono text-xs text-primary hover:underline font-medium">{{ app.application_number }}</a>
+                    </td>
+                    <td class="px-5 py-4">
+                        <div class="text-slate-800 font-semibold">{{ app.full_name }}</div>
+                        <div class="text-xs text-slate-500">{{ app.phone }}</div>
+                    </td>
+                    <td class="px-5 py-4 text-slate-700">{{ app.profile.name }}</td>
+                    <td class="px-5 py-4 text-slate-700">{{ app.country.name }}</td>
+                    <td class="px-5 py-4">
+                        {% if app.doc_count > 0 %}
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded">{{ app.doc_count }}</span>
+                        {% else %}
+                        <span class="bg-slate-100 text-slate-500 text-xs font-bold px-2 py-0.5 rounded">0</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-5 py-4 text-xs text-slate-600">{{ app.submitted_at|date:"Y-m-d H:i" }}</td>
+                    <td class="px-5 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                            {% if app.status == 'approved' %}bg-emerald-100 text-emerald-800
+                            {% elif app.status == 'rejected' %}bg-red-100 text-red-800
+                            {% elif app.status == 'needs_action' %}bg-amber-100 text-amber-800
+                            {% elif app.status == 'under_review' %}bg-blue-100 text-blue-800
+                            {% else %}bg-slate-100 text-slate-700{% endif %}">
+                            {{ app.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                        <a href="{% url 'visa_application_detail' app.pk %}" class="inline-flex items-center gap-1 text-primary text-xs font-bold hover:underline">Open <i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-slate-500 py-12">No applications found matching your filters.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    jQuery("#id_filter_country").select2({
+        placeholder: "All countries", allowClear: true, width: "100%",
+        language: { noResults: function () { return "No country found"; } }
+    });
+</script>
+{% endblock %}

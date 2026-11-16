@@ -1,0 +1,67 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load i18n %}
+
+{% block title %}Edit {{ company.name }}{% endblock %}
+{% block page_title %}Edit Company{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-6 flex items-center gap-3">
+        <a href="{% url 'company_detail' company.slug %}" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </a>
+        <div>
+            <h2 class="text-xl font-bold text-slate-800">Edit {{ company.name }}</h2>
+            <p class="text-sm text-slate-500">Update company profile information.</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 md:p-8 space-y-6">
+        {% csrf_token %}
+
+        {% if form.errors %}
+            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
+                <strong class="block mb-1">Please fix the errors below:</strong>
+                <ul class="list-disc list-inside">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}<li>{{ field|title }}: {{ error }}</li>{% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div class="grid md:grid-cols-2 gap-5">
+            <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Company Name *</label>
+                {{ form.name }}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Email</label>
+                {{ form.email }}
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Phone</label>
+                {{ form.phone }}
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Address</label>
+                {{ form.address }}
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-slate-700 mb-1">Logo</label>
+                {{ form.logo }}
+                {% if company.logo %}
+                    <p class="text-xs text-slate-500 mt-1">Current: <a href="{{ company.logo.url }}" class="underline" target="_blank">{{ company.logo.name }}</a></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="pt-6 border-t border-slate-200 flex justify-end gap-3">
+            <a href="{% url 'company_detail' company.slug %}" class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">Cancel</a>
+            <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-8 py-2.5 rounded-lg font-medium transition-colors shadow-sm">
+                Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

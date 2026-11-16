@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Submitted" %}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white shadow-lg rounded-xl p-8 border border-gray-100">
+
+    {% if custom_confirmation_notice %}
+    <div class="alert alert-warning mb-5">
+        {{ custom_confirmation_notice|safe }}
+    </div>
+    {% endif %}
+
+    <div class="text-center mb-6">
+        <div class="confirm-hero-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+        </div>
+        <h1 class="text-2xl font-semibold text-emerald-700 mb-1">{% trans "Application Submitted" %}</h1>
+        <p class="text-gray-600 text-sm">{{ application.full_name }}</p>
+    </div>
+
+    <dl class="grid gap-2 text-sm bg-gray-50 rounded-lg p-4">
+        <div class="flex justify-between border-b border-gray-200 py-2">
+            <dt class="text-gray-600">{% trans "Reference" %}</dt>
+            <dd class="font-mono font-bold text-emerald-700">{{ application.application_number }}</dd>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 py-2">
+            <dt class="text-gray-600">{% trans "Country" %}</dt>
+            <dd class="text-gray-900 font-medium">{{ application.country.name }}</dd>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 py-2">
+            <dt class="text-gray-600">{% trans "Category" %}</dt>
+            <dd class="text-gray-900 font-medium">{{ application.category.name }}</dd>
+        </div>
+        <div class="flex justify-between border-b border-gray-200 py-2">
+            <dt class="text-gray-600">{% trans "Visa Type" %}</dt>
+            <dd class="text-gray-900 font-medium">{{ application.visa_type.name }}</dd>
+        </div>
+        <div class="flex justify-between py-2">
+            <dt class="text-gray-600">{% trans "Status" %}</dt>
+            <dd>
+                <span class="badge badge-success">{{ application.get_status_display }}</span>
+            </dd>
+        </div>
+    </dl>
+
+    <p class="text-xs text-gray-500 text-center mt-6">
+        {% trans "Keep this reference number to track your application." %}
+    </p>
+</div>
+{% endblock %}

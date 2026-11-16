@@ -1,0 +1,12 @@
+{% extends "admin_panel/base_admin.html" %}
+{% load i18n %}
+
+{% block title %}Django Admin{% endblock %}
+{% block page_title %}Django Admin{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: calc(100vh - 140px);">
+    <!-- Loads the native Django Admin inside an iframe -->
+    <iframe src="/admin/" class="w-full h-full border-0" title="Django Admin"></iframe>
+</div>
+{% endblock %}
