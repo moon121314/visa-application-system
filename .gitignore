@@ -54,3 +54,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Compiled locale files
+locale/*/LC_MESSAGES/*.mo
