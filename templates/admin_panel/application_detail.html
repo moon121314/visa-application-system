@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load static %}
 
@@ -38,7 +39,7 @@
         </div>
         {% endfor %}
 
-        <!-- CHINA ADDITIONAL INFORMATION (also filtered) -->
+        <!-- CHINA ADDITIONAL INFORMATION -->
         {% if china_sections %}
         {% for section in china_sections %}
         <div class="bg-white rounded-xl border border-slate-200 p-5">
@@ -84,7 +85,9 @@
                                 <div class="flex items-center gap-2">
                                     <a href="{% url 'secure_document_download' doc.pk %}"
                                        class="text-primary hover:underline">Download</a>
-                                    {% if doc.is_verified %}<span class="text-green-600">&check;</span>{% endif %}
+                                    {% if doc.is_verified %}
+                                    <span class="text-green-600">&check;</span>
+                                    {% endif %}
                                 </div>
                                 {% empty %}
                                 &mdash;
@@ -107,7 +110,7 @@
                     <ul class="space-y-2 text-sm">
                         {% for h in history %}
                         <li class="border-l-2 border-primary pl-3">
-                            <div>{{ h.previous_status|default:"&empty;" }} &rarr; <strong>{{ h.new_status }}</strong></div>
+                            <div>{{ h.previous_status|default:"—" }} &rarr; <strong>{{ h.new_status }}</strong></div>
                             <div class="text-xs text-slate-500">
                                 {{ h.changed_at|date:"Y-m-d H:i" }}
                                 {% if h.changed_by %}&middot; {{ h.changed_by.username }}{% endif %}
@@ -118,6 +121,7 @@
                         {% endfor %}
                     </ul>
                 </div>
+
                 <div>
                     <h3 class="text-sm font-medium text-slate-700 mb-2">Admin Notes</h3>
                     <ul class="space-y-2 text-sm">
@@ -133,6 +137,7 @@
                         <li class="text-slate-400">No notes.</li>
                         {% endfor %}
                     </ul>
+
                     <form method="post" class="mt-3">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="add_note">

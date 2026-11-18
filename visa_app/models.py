@@ -121,6 +121,13 @@ class ApplicantProfile(models.Model):
     name = models.CharField(max_length=120, unique=True)
     slug = models.SlugField(max_length=120, unique=True)
     description = models.TextField(blank=True)
+    default_category = models.ForeignKey(
+        VisaCategory,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="default_applicant_profiles",
+    )
     is_active = models.BooleanField(default=True)
 
     class Meta:
@@ -463,24 +470,32 @@ class Application(models.Model):
     def generate_document_checklist(self):
         qs = (
             DocumentRequirement.objects.filter(
-                company=self.company,
+                models.Q(company__isnull=True) | models.Q(company=self.company),
                 country=self.country,
                 is_active=True,
                 visible_to_client=True,
             )
+            .exclude(requirement_type="not_applicable")
             .filter(
-                models.Q(visa_type=self.visa_type) | models.Q(visa_type__isnull=True)
+                models.Q(visa_type=self.visa_type)
+                | models.Q(visa_type__isnull=True)
             )
-            .filter(models.Q(category=self.category) | models.Q(category__isnull=True))
+            .filter(
+                models.Q(category=self.category)
+                | models.Q(category__isnull=True)
+            )
             .filter(
                 models.Q(required_for_profiles__isnull=True)
                 | models.Q(required_for_profiles=self.profile)
             )
         )
+
         if not self.is_sponsored:
             qs = qs.exclude(requires_sponsor=True)
+
         if not self.has_children:
             qs = qs.exclude(requires_children=True)
+
         if self.marital_status:
             qs = qs.filter(
                 models.Q(requires_marital_status="")
@@ -488,6 +503,7 @@ class Application(models.Model):
             )
         else:
             qs = qs.filter(requires_marital_status="")
+
         return [
             {
                 "id": r.pk,
@@ -496,7 +512,9 @@ class Application(models.Model):
                 "is_required": r.requirement_type == "mandatory",
                 "requirement_type": r.requirement_type,
             }
-            for r in qs.distinct().order_by("sort_order", "title")
+            for r in qs.select_related("document_type")
+            .distinct()
+            .order_by("sort_order", "title")
         ]
 
 

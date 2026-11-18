@@ -1,66 +1,384 @@
+
 {% extends "base.html" %}
+
 {% block title %}Track Application{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto mt-10">
-    <div class="bg-white shadow rounded-lg p-8">
-        <h1 class="text-2xl font-semibold text-blue-900 mb-2">Track Your Application</h1>
-        <p class="text-gray-600 mb-6 text-sm">Enter your reference number (e.g., VISA-2026-12345) to check your status.</p>
 
-        <form method="post" class="flex gap-3 mb-6">
+<style>
+    .tracking-page {
+        max-width: 760px;
+        margin: 48px auto;
+        padding: 0 16px 40px;
+        color: #26332c;
+    }
+
+    .tracking-header {
+        padding: 25px 28px;
+        background: #173d32;
+        border-top: 4px solid #873d48;
+        color: #ffffff;
+    }
+
+    .tracking-eyebrow {
+        margin-bottom: 8px;
+        color: #d9bfc3;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+    }
+
+    .tracking-title {
+        margin: 0;
+        color: #ffffff;
+        font-size: 25px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .tracking-subtitle {
+        max-width: 540px;
+        margin: 9px 0 0;
+        color: #d5dfd9;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .tracking-panel {
+        padding: 27px 28px;
+        border: 1px solid #e0e6e0;
+        border-top: 0;
+        background: #ffffff;
+        box-shadow: 0 8px 25px rgba(23, 61, 50, 0.05);
+    }
+
+    .tracking-instruction {
+        margin-bottom: 17px;
+        color: #56635a;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .tracking-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 21px;
+    }
+
+    .tracking-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 45px;
+        padding: 11px 13px;
+        border: 1px solid #d8dfd9;
+        border-radius: 2px;
+        background: #ffffff;
+        color: #26332c;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .tracking-input::placeholder {
+        color: #a0a8a1;
+        text-transform: none;
+    }
+
+    .tracking-input:focus {
+        border-color: #173d32;
+        box-shadow: 0 0 0 3px rgba(23, 61, 50, 0.08);
+    }
+
+    .tracking-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 110px;
+        min-height: 45px;
+        padding: 10px 20px;
+        border: 1px solid #173d32;
+        border-radius: 2px;
+        background: #173d32;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .tracking-button:hover {
+        border-color: #102c25;
+        background: #102c25;
+    }
+
+    .tracking-error {
+        margin-top: 15px;
+        padding: 13px 15px;
+        border: 1px solid #ead4d8;
+        border-left: 3px solid #873d48;
+        background: #faf1f2;
+        color: #873d48;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .result-section {
+        margin-top: 26px;
+        padding-top: 23px;
+        border-top: 1px solid #e5eae5;
+    }
+
+    .result-heading {
+        margin: 0;
+        color: #173d32;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .result-description {
+        margin-top: 5px;
+        color: #89918b;
+        font-size: 11px;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 24px;
+        margin-top: 19px;
+    }
+
+    .result-item {
+        min-width: 0;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf0ed;
+    }
+
+    .result-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #858d86;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    .result-value {
+        display: block;
+        color: #29362e;
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .result-reference {
+        color: #173d32;
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .result-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border: 1px solid transparent;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .status-approved {
+        border-color: #c9ddd0;
+        background: #edf4ef;
+        color: #28734c;
+    }
+
+    .status-rejected {
+        border-color: #ead4d8;
+        background: #f7edef;
+        color: #873d48;
+    }
+
+    .status-needs-action {
+        border-color: #eadbc4;
+        background: #faf4e9;
+        color: #946a2c;
+    }
+
+    .status-default {
+        border-color: #d5dfd9;
+        background: #edf2ef;
+        color: #526c60;
+    }
+
+    .tracking-footer {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e5eae5;
+        color: #89918b;
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 540px) {
+        .tracking-page {
+            margin-top: 25px;
+        }
+
+        .tracking-header {
+            padding: 22px 19px;
+        }
+
+        .tracking-title {
+            font-size: 21px;
+        }
+
+        .tracking-panel {
+            padding: 21px 19px;
+        }
+
+        .tracking-form {
+            flex-direction: column;
+        }
+
+        .tracking-button {
+            width: 100%;
+        }
+
+        .result-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="tracking-page">
+
+    <header class="tracking-header">
+        <div class="tracking-eyebrow">
+            Application Services
+        </div>
+
+        <h1 class="tracking-title">
+            Track Your Application
+        </h1>
+
+        <p class="tracking-subtitle">
+            Check the latest status and details of your visa application
+            using your application reference number.
+        </p>
+    </header>
+
+    <section class="tracking-panel">
+
+        <p class="tracking-instruction">
+            Enter the reference number provided after submitting your
+            application. For example: VISA-2026-12345.
+        </p>
+
+        <form method="post" class="tracking-form">
             {% csrf_token %}
-            <input type="text" name="application_number" placeholder="VISA-2026-XXXXX" required
-                   class="flex-1 border rounded px-4 py-2 uppercase">
-            <button type="submit" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800">
-                Track
+
+            <input
+                type="text"
+                name="application_number"
+                placeholder="VISA-2026-XXXXX"
+                aria-label="Application reference number"
+                autocomplete="off"
+                required
+                class="tracking-input"
+            >
+
+            <button type="submit" class="tracking-button">
+                Track Application
             </button>
         </form>
 
         {% if error %}
-            <div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded text-sm mb-4">
+            <div class="tracking-error" role="alert">
                 {{ error }}
             </div>
         {% endif %}
 
         {% if application %}
-            <div class="border-t pt-6 mt-6">
-                <h2 class="font-semibold text-lg mb-4 text-gray-800">Application Found</h2>
-                <dl class="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-gray-500">Reference</dt>
-                        <dd class="font-mono font-semibold">{{ application.application_number }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Applicant Name</dt>
-                        <dd>{{ application.full_name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Destination</dt>
-                        <dd>{{ application.country.name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Visa Type</dt>
-                        <dd>{{ application.visa_type.name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Submitted On</dt>
-                        <dd>{{ application.submitted_at|date:"Y-m-d" }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Current Status</dt>
-                        <dd>
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold
-                                {% if application.status == 'approved' %}bg-green-100 text-green-800
-                                {% elif application.status == 'rejected' %}bg-red-100 text-red-800
-                                {% elif application.status == 'needs_action' %}bg-amber-100 text-amber-800
-                                {% else %}bg-blue-100 text-blue-800{% endif %}">
-                                {{ application.get_status_display }}
-                            </span>
+
+            <div class="result-section">
+
+                <h2 class="result-heading">
+                    Application Found
+                </h2>
+
+                <p class="result-description">
+                    The following information is associated with your reference number.
+                </p>
+
+                <dl class="result-grid">
+
+                    <div class="result-item">
+                        <dt class="result-label">Reference Number</dt>
+                        <dd class="result-value result-reference">
+                            {{ application.application_number }}
                         </dd>
                     </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Applicant Name</dt>
+                        <dd class="result-value">
+                            {{ application.full_name }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Destination</dt>
+                        <dd class="result-value">
+                            {{ application.country.name }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Visa Type</dt>
+                        <dd class="result-value">
+                            {{ application.visa_type.name }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Submitted On</dt>
+                        <dd class="result-value">
+                            {{ application.submitted_at|date:"Y-m-d" }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Current Status</dt>
+                        <dd class="result-value">
+
+                            <span class="result-status
+                                {% if application.status == 'approved' %}status-approved
+                                {% elif application.status == 'rejected' %}status-rejected
+                                {% elif application.status == 'needs_action' %}status-needs-action
+                                {% else %}status-default{% endif %}"
+                            >
+                                {{ application.get_status_display }}
+                            </span>
+
+                        </dd>
+                    </div>
+
                 </dl>
+
             </div>
+
         {% endif %}
-    </div>
+
+        <div class="tracking-footer">
+            Please keep your application reference number available
+            whenever you need to check your application status.
+        </div>
+
+    </section>
+
 </div>
+
 {% endblock %}

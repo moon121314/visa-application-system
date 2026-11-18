@@ -631,6 +631,7 @@ class DocumentRequirementForm(forms.ModelForm):
             "description",
             "document_type",
             "requirement_type",
+            "conditional_instructions",
             "required_for_profiles",
             "allowed_extensions",
             "max_file_size_kb",

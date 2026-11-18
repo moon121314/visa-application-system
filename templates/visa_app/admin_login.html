@@ -1,73 +1,217 @@
+
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}Staff Login{% endblock %}
+{% block title %}{% trans "Staff Login" %}{% endblock %}
 
 {% block extra_head %}
 <style>
-    #loginForm input { text-transform: none !important; }
+    #loginForm input {
+        text-transform: none !important;
+    }
+
+    .login-panel {
+        background: #ffffff;
+        border: 1px solid #e1e6e1;
+        border-top: 3px solid #813c45;
+        box-shadow: 0 12px 35px rgba(18, 55, 45, 0.07);
+    }
+
+    .login-field {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 13px;
+        border: 1px solid #cbd3cd;
+        border-radius: 4px;
+        background: #ffffff;
+        color: #1c2721;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .login-field:hover {
+        border-color: #9ba69f;
+    }
+
+    .login-field:focus {
+        outline: none;
+        border-color: #28654d;
+        box-shadow: 0 0 0 3px rgba(40, 101, 77, 0.14);
+    }
+
+    .login-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #3c4841;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .password-toggle {
+        color: #717d75;
+        transition: color 160ms ease;
+    }
+
+    .password-toggle:hover {
+        color: #164333;
+    }
+
+    .password-toggle:focus-visible {
+        outline: 2px solid #39795e;
+        outline-offset: 2px;
+        border-radius: 3px;
+    }
+
+    .login-submit {
+        min-height: 46px;
+        border-radius: 4px;
+        letter-spacing: 0.01em;
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="max-w-md mx-auto mt-12 bg-white shadow-lg rounded-xl p-8 border border-gray-100">
-    <div class="text-center mb-6">
-        <div class="login-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-7 h-7">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
+<section class="max-w-md mx-auto mt-10 mb-14 px-4">
+    <div class="login-panel rounded-lg p-6 sm:p-8">
+
+        <div class="text-center mb-7">
+            <div class="login-icon">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     class="w-7 h-7"
+                     aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+
+            <h1 class="text-2xl font-semibold text-gray-900 tracking-tight">
+                {% trans "Staff Login" %}
+            </h1>
+
+            <p class="text-sm text-gray-500 mt-2">
+                {% trans "Access the admin panel" %}
+            </p>
         </div>
-        <h1 class="text-xl font-semibold text-gray-900">{% trans "Staff Login" %}</h1>
-        <p class="text-sm text-gray-500 mt-1">{% trans "Access the admin panel" %}</p>
-    </div>
 
-    {% if form.errors %}
-        <div class="alert alert-error mb-4">{% trans "Invalid credentials." %}</div>
-    {% endif %}
-
-    <form method="post" class="space-y-4" id="loginForm">
-        {% csrf_token %}
-
-        {% if password_migration_needed %}
-        <div class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 mb-4">
-            <strong class="block font-semibold mb-1">{% trans "Password format has changed" %}</strong>
-            <p class="mb-2">{% trans "For security, passwords are now case-sensitive. If you previously logged in with a different letter casing, please reset your password." %}</p>
-            <p class="text-xs">{% trans "Contact the platform owner at" %} <a href="mailto:support@example.com" class="underline font-semibold">support@example.com</a> {% trans "to reset it." %}</p>
-        </div>
+        {% if form.errors %}
+            <div class="alert alert-error mb-5" role="alert">
+                {% trans "Invalid credentials." %}
+            </div>
         {% endif %}
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">{% trans "Username" %}</label>
-            <input type="text" name="username" required autofocus
-                   class="w-full border border-gray-300 rounded-lg px-3 py-2.5 focus:outline-none">
-        </div>
+        <form method="post" class="space-y-5" id="loginForm">
+            {% csrf_token %}
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1.5">{% trans "Password" %}</label>
-            <div class="relative">
-                <input type="password" name="password" id="id_password" required
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2.5 pr-10 focus:outline-none">
-                <button type="button" id="togglePassword"
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none">
-                    <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <svg id="eyeSlashIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 hidden">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                    </svg>
-                </button>
+            {% if password_migration_needed %}
+                <div class="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                    <strong class="block font-semibold mb-2">
+                        {% trans "Password format has changed" %}
+                    </strong>
+
+                    <p class="mb-3 leading-relaxed">
+                        {% trans "For security, passwords are now case-sensitive. If you previously logged in with a different letter casing, please reset your password." %}
+                    </p>
+
+                    <p class="text-xs leading-relaxed">
+                        {% trans "Contact the platform owner at" %}
+                        <a href="mailto:support@example.com"
+                           class="underline font-semibold hover:text-amber-700">
+                            support@example.com
+                        </a>
+                        {% trans "to reset it." %}
+                    </p>
+                </div>
+            {% endif %}
+
+            <div>
+                <label for="id_username" class="login-label">
+                    {% trans "Username" %}
+                </label>
+
+                <input
+                    type="text"
+                    name="username"
+                    id="id_username"
+                    autocomplete="username"
+                    required
+                    autofocus
+                    class="login-field"
+                >
             </div>
+
+            <div>
+                <label for="id_password" class="login-label">
+                    {% trans "Password" %}
+                </label>
+
+                <div class="relative">
+                    <input
+                        type="password"
+                        name="password"
+                        id="id_password"
+                        autocomplete="current-password"
+                        required
+                        class="login-field pr-12"
+                    >
+
+                    <button
+                        type="button"
+                        id="togglePassword"
+                        class="password-toggle absolute inset-y-0 right-0 px-4 flex items-center justify-center"
+                        aria-label="{% trans 'Show password' %}"
+                        aria-pressed="false"
+                    >
+                        <svg id="eyeIcon"
+                             xmlns="http://www.w3.org/2000/svg"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke-width="1.5"
+                             stroke="currentColor"
+                             class="w-5 h-5"
+                             aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+
+                        <svg id="eyeSlashIcon"
+                             xmlns="http://www.w3.org/2000/svg"
+                             fill="none"
+                             viewBox="0 0 24 24"
+                             stroke-width="1.5"
+                             stroke="currentColor"
+                             class="w-5 h-5 hidden"
+                             aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <input type="hidden" name="next" value="/admin-panel/dashboard/">
+
+            <button type="submit"
+                    class="btn-primary login-submit w-full py-3 font-semibold">
+                {% trans "Sign In" %}
+            </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-gray-100 text-center">
+            <p class="text-xs text-gray-500">
+                {% trans "Authorized staff access only" %}
+            </p>
         </div>
 
-        <input type="hidden" name="next" value="/admin-panel/dashboard/">
-
-        <button type="submit" class="btn-primary w-full py-2.5 rounded-lg font-semibold">
-            {% trans "Sign In" %}
-        </button>
-    </form>
-</div>
+    </div>
+</section>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -77,12 +221,21 @@ document.addEventListener("DOMContentLoaded", function () {
     var passwordInput = document.getElementById("id_password");
     var eyeIcon = document.getElementById("eyeIcon");
     var eyeSlashIcon = document.getElementById("eyeSlashIcon");
-    if (togglePassword && passwordInput) {
+
+    if (togglePassword && passwordInput && eyeIcon && eyeSlashIcon) {
         togglePassword.addEventListener("click", function () {
-            var type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
-            passwordInput.setAttribute("type", type);
-            eyeIcon.classList.toggle("hidden");
-            eyeSlashIcon.classList.toggle("hidden");
+            var isPassword = passwordInput.getAttribute("type") === "password";
+
+            passwordInput.setAttribute("type", isPassword ? "text" : "password");
+
+            eyeIcon.classList.toggle("hidden", isPassword);
+            eyeSlashIcon.classList.toggle("hidden", !isPassword);
+
+            togglePassword.setAttribute("aria-pressed", String(isPassword));
+            togglePassword.setAttribute(
+                "aria-label",
+                isPassword ? "{% trans 'Hide password' %}" : "{% trans 'Show password' %}"
+            );
         });
     }
 });

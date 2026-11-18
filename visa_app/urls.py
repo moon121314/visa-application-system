@@ -86,6 +86,16 @@ urlpatterns = [
         views.edit_requirement,
         name="edit_requirement",
     ),
+    path(
+        "admin-panel/checklist/<int:requirement_id>/delete/",
+        views.confirm_delete_requirement,
+        name="confirm_delete_requirement",
+    ),
+    path(
+        "admin-panel/checklist/<int:requirement_id>/delete/confirm/",
+        views.delete_requirement,
+        name="delete_requirement",
+    ),
     # EMBEDDED DJANGO ADMIN
     path(
         "admin-panel/django-admin/", views.django_admin_embed, name="django_admin_embed"

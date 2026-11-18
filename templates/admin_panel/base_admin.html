@@ -1,3 +1,4 @@
+
 {% load static i18n %}
 <!DOCTYPE html>
 <html lang="en" class="h-full">
@@ -5,137 +6,385 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Admin{% endblock %} · Visa Consultancy</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
+
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .bg-primary      { background-color: #059669; }
-        .bg-primary-dark { background: linear-gradient(160deg, #064e3b 0%, #065f46 50%, #047857 100%); }
-        .text-primary    { color: #047857; }
-        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
-        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
-        .nav-item { transition: background 0.15s; border-left: 3px solid transparent; }
-        .nav-item:hover { background: rgba(255,255,255,0.06); }
-        .nav-item.active { background: rgba(255,255,255,0.1); border-left-color: #fff; }
-        html.dark body { background: #0f172a; color: #e2e8f0; }
-        html.dark .bg-white { background: #1e293b; }
-        html.dark .bg-gray-50 { background: #0f172a; }
-        html.dark .text-slate-800 { color: #e2e8f0; }
-        html.dark .text-slate-700 { color: #cbd5e1; }
-        html.dark .text-slate-600 { color: #94a3b8; }
-        html.dark .border-slate-200 { border-color: #334155; }
-        html.dark .border-slate-300 { border-color: #475569; }
-        html.dark .bg-slate-50 { background: #1e293b; }
-        html.dark .bg-slate-100 { background: #334155; }
-        .select2-container--default .select2-selection--single { height: 38px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; }
-        .select2-selection__rendered { line-height: 36px !important; padding-left: 10px !important; }
+        :root {
+            --admin-green: #064e3b;
+            --admin-green-light: #047857;
+            --admin-red: #881337;
+            --admin-background: #f8faf9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--admin-background);
+        }
+
+        .bg-primary {
+            background-color: #047857;
+        }
+
+        .bg-primary-dark {
+            background: linear-gradient(160deg, #052e25 0%, #064e3b 55%, #065f46 100%);
+        }
+
+        .text-primary {
+            color: #047857;
+        }
+
+        .sidebar-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+        }
+
+        .nav-item {
+            position: relative;
+            border-left: 3px solid transparent;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.07);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.11);
+            border-left-color: #d6b4b9;
+            color: #fff;
+        }
+
+        .nav-item.active i {
+            color: #e9c8ce;
+        }
+
+        .sidebar-section {
+            color: rgba(255,255,255,0.48);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        html.dark body {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        html.dark .bg-white {
+            background-color: #1e293b;
+        }
+
+        html.dark .bg-gray-50 {
+            background-color: #0f172a;
+        }
+
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 {
+            color: #e2e8f0;
+        }
+
+        html.dark .text-slate-700 {
+            color: #cbd5e1;
+        }
+
+        html.dark .text-slate-600,
+        html.dark .text-slate-500 {
+            color: #94a3b8;
+        }
+
+        html.dark .border-slate-100,
+        html.dark .border-slate-200 {
+            border-color: #334155;
+        }
+
+        html.dark .border-slate-300 {
+            border-color: #475569;
+        }
+
+        html.dark .bg-slate-50 {
+            background-color: #1e293b;
+        }
+
+        html.dark .bg-slate-100 {
+            background-color: #334155;
+        }
+
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border-color: #475569;
+        }
+
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        html.dark .hover\:bg-slate-100:hover {
+            background-color: #334155;
+        }
+
+        .select2-container--default .select2-selection--single {
+            height: 38px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .select2-selection__rendered {
+            line-height: 36px !important;
+            padding-left: 10px !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 36px;
+        }
+
+        html.dark .select2-container--default .select2-selection--single {
+            background: #1e293b;
+            border-color: #475569;
+        }
+
+        html.dark .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #e2e8f0;
+        }
+
+        html.dark .select2-dropdown {
+            background: #1e293b;
+            border-color: #475569;
+        }
+
+        html.dark .select2-results__option {
+            color: #e2e8f0;
+        }
+
+        html.dark .select2-container--default .select2-results__option--highlighted[aria-selected] {
+            background: #064e3b;
+        }
     </style>
+
     {% block extra_head %}{% endblock %}
 </head>
+
 <body class="h-full bg-gray-50">
 
-<aside id="sidebar" class="fixed top-0 left-0 h-screen w-64 bg-primary-dark text-white z-50 -translate-x-full lg:translate-x-0 flex flex-col transition-transform duration-200 shadow-2xl">
-    <div class="h-16 flex items-center px-5 border-b border-white/10 flex-shrink-0">
+<aside
+    id="sidebar"
+    class="fixed left-0 top-0 z-50 flex h-screen w-64 -translate-x-full flex-col bg-primary-dark text-white shadow-2xl transition-transform duration-200 lg:translate-x-0"
+>
+    <!-- Brand -->
+    <div class="flex h-16 flex-shrink-0 items-center border-b border-white/10 px-5">
         <a href="{% url 'agency_dashboard' %}" class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center font-bold">V</div>
+            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white">
+                V
+            </div>
+
             <div>
-                <div class="font-bold text-sm leading-tight">Visa Consultancy</div>
-                <div class="text-[10px] text-white/50 uppercase tracking-widest">Admin Panel</div>
+                <div class="text-sm font-bold leading-tight text-white">
+                    Visa Consultancy
+                </div>
+                <div class="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-white/50">
+                    Admin Panel
+                </div>
             </div>
         </a>
     </div>
 
-    <div class="px-5 py-4 border-b border-white/10 flex-shrink-0">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-bold">{{ user.username|first|upper }}</div>
-            <div class="flex-1 min-w-0">
-                <div class="text-sm font-semibold truncate">{{ user.get_full_name|default:user.username }}</div>
-                <div class="text-[11px] text-white/50">{% if user.is_superuser %}Root Admin{% else %}Staff{% endif %}</div>
+    <!-- User -->
+    <div class="flex flex-shrink-0 items-center gap-3 border-b border-white/10 px-5 py-4">
+        <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-sm font-bold text-white">
+            {{ user.username|first|upper }}
+        </div>
+
+        <div class="min-w-0 flex-1">
+            <div class="truncate text-sm font-semibold text-white">
+                {{ user.get_full_name|default:user.username }}
+            </div>
+
+            <div class="mt-0.5 text-[11px] text-white/50">
+                {% if user.is_superuser %}
+                    System Administrator
+                {% else %}
+                    Staff
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <nav class="flex-1 overflow-y-auto sidebar-scroll py-3 space-y-0.5">
-        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2">Main Menu</div>
-        
-        <a href="{% url 'agency_dashboard' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'agency_dashboard' %}active{% endif %}">
-            <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Dashboard</span>
+    <!-- Navigation -->
+    <nav class="sidebar-scroll flex-1 space-y-0.5 overflow-y-auto py-3">
+
+        <div class="sidebar-section px-5 py-3">
+            Navigation
+        </div>
+
+        <a
+            href="{% url 'agency_dashboard' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if request.resolver_match.url_name == 'agency_dashboard' %}active{% endif %}"
+        >
+            <i data-lucide="layout-dashboard" class="h-5 w-5 flex-shrink-0"></i>
+            <span>Dashboard</span>
         </a>
-        
-        <a href="{% url 'application_list' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'application_list' or 'application' in request.path %}active{% endif %}">
-            <i data-lucide="folder-open" class="w-5 h-5"></i><span>Application List</span>
+
+        <a
+            href="{% url 'application_list' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if request.resolver_match.url_name == 'application_list' or 'application' in request.path %}active{% endif %}"
+        >
+            <i data-lucide="folder-open" class="h-5 w-5 flex-shrink-0"></i>
+            <span>Applications</span>
         </a>
 
         {% if user.is_superuser %}
-        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2 mt-4">Root Admin</div>
-        <a href="{% url 'manage_companies' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if 'companies' in request.path %}active{% endif %}">
-            <i data-lucide="building-2" class="w-5 h-5"></i><span>Manage Companies</span>
+        <div class="sidebar-section mt-5 px-5 py-3">
+            System Administration
+        </div>
+
+        <a
+            href="{% url 'manage_companies' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if 'companies' in request.path %}active{% endif %}"
+        >
+            <i data-lucide="building-2" class="h-5 w-5 flex-shrink-0"></i>
+            <span>Companies</span>
         </a>
         {% endif %}
 
-        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2 mt-4">Management</div>
-        
+        <div class="sidebar-section mt-5 px-5 py-3">
+            Administration
+        </div>
+
         {% if user.is_superuser or user.membership.role == "admin" %}
-        <a href="{% url 'manage_staff' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if 'staff' in request.path %}active{% endif %}">
-            <i data-lucide="users" class="w-5 h-5"></i><span>Staff Management</span>
+        <a
+            href="{% url 'manage_staff' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if 'staff' in request.path %}active{% endif %}"
+        >
+            <i data-lucide="users" class="h-5 w-5 flex-shrink-0"></i>
+            <span>Staff Management</span>
         </a>
         {% endif %}
 
-        <a href="{% url 'manage_checklist' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if 'checklist' in request.resolver_match.url_name %}active{% endif %}">
-            <i data-lucide="file-check" class="w-5 h-5"></i><span>Checklists</span>
-        </a>
-        <a href="{% url 'frontend_settings' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'frontend_settings' %}active{% endif %}">
-            <i data-lucide="settings" class="w-5 h-5"></i><span>Frontend Settings</span>
+        <a
+            href="{% url 'manage_checklist' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if 'checklist' in request.resolver_match.url_name %}active{% endif %}"
+        >
+            <i data-lucide="file-check" class="h-5 w-5 flex-shrink-0"></i>
+            <span>Document Requirements</span>
         </a>
 
-        <div class="text-[10px] text-white/40 uppercase tracking-widest px-5 py-2 mt-4">System</div>
-        
-        <a href="{% url 'django_admin_embed' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'django_admin_embed' %}active{% endif %}">
-            <i data-lucide="database" class="w-5 h-5"></i><span>Django Admin</span>
+        <a
+            href="{% url 'frontend_settings' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if request.resolver_match.url_name == 'frontend_settings' %}active{% endif %}"
+        >
+            <i data-lucide="settings" class="h-5 w-5 flex-shrink-0"></i>
+            <span>Front-End Settings</span>
         </a>
-        
-        <a href="/" target="_blank" class="nav-item flex items-center gap-3 px-5 py-3 text-sm">
-            <i data-lucide="external-link" class="w-5 h-5"></i><span>Public Site</span>
+
+        <div class="sidebar-section mt-5 px-5 py-3">
+            System
+        </div>
+
+        <a
+            href="{% url 'django_admin_embed' %}"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80 {% if request.resolver_match.url_name == 'django_admin_embed' %}active{% endif %}"
+        >
+            <i data-lucide="database" class="h-5 w-5 flex-shrink-0"></i>
+            <span>System Admin</span>
+        </a>
+
+        <a
+            href="/"
+            target="_blank"
+            class="nav-item flex items-center gap-3 px-5 py-3 text-sm text-white/80"
+        >
+            <i data-lucide="external-link" class="h-5 w-5 flex-shrink-0"></i>
+            <span>View Website</span>
         </a>
     </nav>
 
-    <div class="px-5 py-4 border-t border-white/10 flex-shrink-0 mt-auto">
+    <!-- Logout -->
+    <div class="mt-auto flex-shrink-0 border-t border-white/10 px-5 py-4">
         <form method="post" action="{% url 'admin_logout' %}">
             {% csrf_token %}
-            <button type="submit" class="flex items-center gap-2 text-sm text-white/70 hover:text-white w-full transition-colors">
-                <i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span>
+
+            <button
+                type="submit"
+                class="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+                <i data-lucide="log-out" class="h-4 w-4"></i>
+                <span>Log Out</span>
             </button>
         </form>
     </div>
 </aside>
 
-<div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+<!-- Mobile sidebar overlay -->
+<div
+    id="sidebarOverlay"
+    class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden"
+></div>
 
-<div class="lg:ml-64 min-h-screen flex flex-col">
-    <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
+<!-- Main content -->
+<div class="flex min-h-screen flex-col lg:ml-64">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
+
         <div class="flex items-center gap-3">
-            <button id="sidebarToggle" class="lg:hidden p-2 hover:bg-slate-100 rounded">
-                <i data-lucide="menu" class="w-5 h-5 text-slate-700"></i>
+            <button
+                id="sidebarToggle"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-controls="sidebar"
+                class="rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100 lg:hidden"
+            >
+                <i data-lucide="menu" class="h-5 w-5"></i>
             </button>
+
             <div>
-                <h1 class="text-base font-semibold text-slate-800">{% block page_title %}Dashboard{% endblock %}</h1>
+                <h1 class="text-base font-bold text-slate-800">
+                    {% block page_title %}Dashboard{% endblock %}
+                </h1>
             </div>
         </div>
+
         <div class="flex items-center gap-2">
-            <button id="themeToggle" class="p-2 hover:bg-slate-100 rounded" title="Toggle theme">
-                <i data-lucide="moon" class="w-5 h-5 text-slate-700"></i>
+            <button
+                id="themeToggle"
+                type="button"
+                aria-label="Toggle theme"
+                title="Toggle theme"
+                class="rounded-lg p-2 text-slate-700 transition-colors hover:bg-slate-100"
+            >
+                <i data-lucide="moon" class="h-5 w-5"></i>
             </button>
-            <div class="w-9 h-9 rounded-full bg-primary-dark text-white flex items-center justify-center font-semibold text-sm">
+
+            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary-dark text-sm font-semibold text-white">
                 {{ user.username|first|upper }}
             </div>
         </div>
     </header>
 
-    <main class="flex-1 p-4 lg:p-6 bg-gray-50">
+    <!-- Page content -->
+    <main class="flex-1 bg-gray-50 p-4 lg:p-6">
+
         {% if messages %}
             {% for message in messages %}
                 <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-warning{% endif %} mb-4">
@@ -143,34 +392,55 @@
                 </div>
             {% endfor %}
         {% endif %}
+
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="px-4 lg:px-6 py-3 text-center text-xs text-slate-500 border-t border-slate-200 bg-white mt-auto">
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200 bg-white px-4 py-4 text-center text-xs text-slate-500 lg:px-6">
         &copy; {% now "Y" %} Visa Consultancy &middot; Admin Panel v1.0
     </footer>
 </div>
 
+<!-- JavaScript -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <script>
     lucide.createIcons();
+
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
-    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const themeToggle = document.getElementById('themeToggle');
+
+    // Mobile sidebar
+    sidebarToggle?.addEventListener('click', () => {
         sidebar.classList.toggle('-translate-x-full');
         overlay.classList.toggle('hidden');
     });
+
     overlay?.addEventListener('click', () => {
         sidebar.classList.add('-translate-x-full');
         overlay.classList.add('hidden');
     });
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
-    document.getElementById('themeToggle')?.addEventListener('click', () => {
+
+    // Theme preference
+    if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+    }
+
+    themeToggle?.addEventListener('click', () => {
         document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+
+        localStorage.setItem(
+            'theme',
+            document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+        );
     });
 </script>
+
 {% block extra_scripts %}{% endblock %}
+
 </body>
 </html>

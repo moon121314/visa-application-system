@@ -1,192 +1,411 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ application.application_number }} — Official Application</title>
+
 <style>
-  /* ==================== PRINT SETTINGS ==================== */
-  @page { 
-      size: A4; 
-      margin: 15mm 15mm 20mm 15mm; 
-  }
-  * { box-sizing: border-box; }
-  
-  body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    color: #1e293b;
-    font-size: 10pt;
-    line-height: 1.5;
-    margin: 0 auto;
-    padding: 20px;
-    max-width: 850px;
-    background: #fff;
-    text-transform: uppercase; /* Forces block letters globally */
-  }
+    /* =====================================================
+       DOCUMENT DESIGN SYSTEM
+       ===================================================== */
 
-  /* ==================== HEADER ==================== */
-  .print-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 3px solid #1e3a8a;
-      padding-bottom: 15px;
-      margin-bottom: 25px;
-  }
-  .print-header h1 {
-      font-size: 22pt;
-      color: #1e3a8a;
-      margin: 0;
-      letter-spacing: 1px;
-      font-weight: 700;
-  }
-  .print-header .subtitle {
-      font-size: 10pt;
-      color: #64748b;
-      margin-top: 5px;
-  }
-  .meta-box {
-      text-align: right;
-      font-size: 10pt;
-      line-height: 1.6;
-  }
-  .meta-box strong {
-      color: #1e3a8a;
-  }
+    :root {
+        --forest: #12372d;
+        --forest-light: #edf4f0;
+        --forest-border: #bfd8c9;
+        --burgundy: #813c45;
+        --paper: #ffffff;
+        --background: #f4f6f3;
+        --ink: #1c2721;
+        --muted: #64716a;
+        --border: #dce3dd;
+    }
 
-  /* ==================== SECTIONS ==================== */
-  .section {
-      margin-bottom: 20px;
-      page-break-inside: avoid;
-  }
-  .section h2 {
-      font-size: 11pt;
-      color: #1e3a8a;
-      background-color: #f1f5f9;
-      padding: 6px 10px;
-      margin: 0 0 10px 0;
-      border-left: 4px solid #1e3a8a;
-      border-radius: 0 4px 4px 0;
-      font-weight: 700;
-  }
+    @page {
+        size: A4;
+        margin: 15mm 15mm 20mm 15mm;
+    }
 
-  /* Data Grid Layout */
-  .data-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr; /* 2 columns */
-      gap: 10px 20px;
-  }
-  .data-row {
-      display: flex;
-      flex-direction: column;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 4px;
-  }
-  .data-row.full-width {
-      grid-column: 1 / -1; /* Spans both columns */
-  }
-  .data-label {
-      font-size: 8pt;
-      color: #64748b;
-      font-weight: 600;
-      margin-bottom: 2px;
-  }
-  .data-value {
-      font-size: 11pt;
-      color: #0f172a;
-      font-weight: 500;
-      word-break: break-word;
-  }
-  .data-value.mono {
-      font-family: 'Courier New', Courier, monospace;
-  }
+    * {
+        box-sizing: border-box;
+    }
 
-  /* ==================== DOCUMENTS TABLE ==================== */
-  .doc-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 9pt;
-      margin-top: 10px;
-  }
-  .doc-table th, .doc-table td {
-      border: 1px solid #cbd5e1;
-      padding: 8px;
-      text-align: left;
-  }
-  .doc-table th {
-      background-color: #f8fafc;
-      color: #475569;
-      font-size: 8pt;
-      font-weight: 700;
-  }
+    html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
 
-  /* ==================== SIGNATURES ==================== */
-  .signature-area {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 50px;
-      page-break-inside: avoid;
-  }
-  .signature-box {
-      width: 45%;
-      text-align: center;
-      border-top: 1px solid #0f172a;
-      padding-top: 10px;
-      font-size: 9pt;
-      color: #64748b;
-      font-weight: 600;
-  }
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        color: var(--ink);
+        font-size: 10pt;
+        line-height: 1.55;
+        margin: 0 auto;
+        padding: 20px;
+        max-width: 850px;
+        background: var(--paper);
+        text-transform: none;
+    }
 
-  /* ==================== FOOTER & TOOLBAR ==================== */
-  .print-footer {
-      margin-top: 40px;
-      text-align: center;
-      font-size: 8pt;
-      color: #94a3b8;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 10px;
-  }
+    /* =====================================================
+       PRINT TOOLBAR
+       ===================================================== */
 
-  /* Toolbar (Hidden when printing) */
-  .toolbar {
-    position: sticky;
-    top: 0;
-    background: #1e3a8a;
-    color: white;
-    padding: 12px 20px;
-    margin: -20px -20px 20px -20px;
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    z-index: 10;
-    text-transform: none; /* Keep buttons normal case */
-  }
-  .toolbar a, .toolbar button {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 4px;
-    background: #fff;
-    color: #1e3a8a;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
-    font-size: 10pt;
-  }
-  .toolbar a:hover, .toolbar button:hover { background: #f1f5f9; }
+    .toolbar {
+        position: sticky;
+        top: 0;
+        background: var(--forest);
+        color: white;
+        padding: 12px 20px;
+        margin: -20px -20px 25px -20px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        align-items: center;
+        z-index: 10;
+        border-bottom: 3px solid var(--burgundy);
+    }
 
-  @media print {
-    .toolbar { display: none; }
-    body { padding: 0; max-width: 100%; }
-    .section h2 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .doc-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
+    .toolbar a,
+    .toolbar button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 17px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 4px;
+        background: white;
+        color: var(--forest);
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 10pt;
+        font-family: inherit;
+        transition: background 150ms ease;
+    }
+
+    .toolbar a:hover,
+    .toolbar button:hover {
+        background: var(--forest-light);
+    }
+
+    /* =====================================================
+       DOCUMENT HEADER
+       ===================================================== */
+
+    .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        border-bottom: 3px solid var(--forest);
+        padding-bottom: 16px;
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .print-header::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 70px;
+        height: 3px;
+        background: var(--burgundy);
+    }
+
+    .print-header h1 {
+        font-size: 22pt;
+        color: var(--forest);
+        margin: 0;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+    }
+
+    .print-header .subtitle {
+        font-size: 9pt;
+        color: var(--muted);
+        margin-top: 5px;
+        letter-spacing: 0.4px;
+    }
+
+    .meta-box {
+        text-align: right;
+        font-size: 9pt;
+        line-height: 1.8;
+        color: var(--muted);
+    }
+
+    .meta-box strong {
+        color: var(--forest);
+    }
+
+    /* =====================================================
+       CONTENT SECTIONS
+       ===================================================== */
+
+    .section {
+        margin-bottom: 22px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .section h2 {
+        font-size: 10.5pt;
+        color: var(--forest);
+        background-color: var(--forest-light);
+        padding: 8px 11px;
+        margin: 0 0 12px 0;
+        border-left: 4px solid var(--forest);
+        border-radius: 0 3px 3px 0;
+        font-weight: 700;
+        letter-spacing: 0.15px;
+    }
+
+    /* =====================================================
+       APPLICATION DATA GRID
+       ===================================================== */
+
+    .data-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px 22px;
+    }
+
+    .data-row {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 6px;
+        break-inside: avoid;
+    }
+
+    .data-row.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .data-label {
+        font-size: 8pt;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 3px;
+    }
+
+    .data-value {
+        font-size: 10.5pt;
+        color: var(--ink);
+        font-weight: 500;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        text-transform: none;
+    }
+
+    .data-value.mono {
+        font-family: "Courier New", Courier, monospace;
+        letter-spacing: 0.3px;
+    }
+
+    /* =====================================================
+       CHINA ADDITIONAL INFORMATION
+       ===================================================== */
+
+    .china-section {
+        margin-top: 30px;
+    }
+
+    .china-subheading {
+        font-size: 10pt;
+        color: var(--forest);
+        margin: 15px 0 7px;
+        border-bottom: 1px dashed var(--forest-border);
+        padding-bottom: 5px;
+        font-weight: 700;
+    }
+
+    /* =====================================================
+       DOCUMENT CHECKLIST
+       ===================================================== */
+
+    .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9pt;
+        margin-top: 10px;
+    }
+
+    .doc-table th,
+    .doc-table td {
+        border: 1px solid var(--border);
+        padding: 8px 9px;
+        text-align: left;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    .doc-table th {
+        background-color: var(--forest-light);
+        color: var(--forest);
+        font-size: 8pt;
+        font-weight: 700;
+    }
+
+    .doc-table tbody tr:nth-child(even) {
+        background-color: #fafbf9;
+    }
+
+    .doc-table tbody tr {
+        break-inside: avoid;
+    }
+
+    /* =====================================================
+       SIGNATURES
+       ===================================================== */
+
+    .signature-area {
+        display: flex;
+        justify-content: space-between;
+        gap: 35px;
+        margin-top: 55px;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    .signature-box {
+        flex: 1;
+        text-align: center;
+        border-top: 1px solid var(--ink);
+        padding-top: 10px;
+        font-size: 9pt;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+
+    .print-footer {
+        margin-top: 40px;
+        text-align: center;
+        font-size: 8pt;
+        color: var(--muted);
+        border-top: 1px solid var(--border);
+        padding-top: 11px;
+    }
+
+    /* =====================================================
+       RESPONSIVE VIEW
+       ===================================================== */
+
+    @media screen and (max-width: 600px) {
+        body {
+            padding: 14px;
+            font-size: 9pt;
+        }
+
+        .toolbar {
+            margin: -14px -14px 20px;
+            padding: 10px 14px;
+        }
+
+        .print-header {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .meta-box {
+            text-align: left;
+        }
+
+        .data-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .data-row.full-width {
+            grid-column: auto;
+        }
+
+        .signature-area {
+            gap: 20px;
+        }
+
+        .doc-table {
+            font-size: 8pt;
+        }
+
+        .doc-table th,
+        .doc-table td {
+            padding: 6px;
+        }
+    }
+
+    /* =====================================================
+       PRINT OUTPUT
+       ===================================================== */
+
+    @media print {
+        body {
+            padding: 0;
+            margin: 0;
+            max-width: 100%;
+            background: white;
+            font-size: 9.5pt;
+        }
+
+        .toolbar {
+            display: none !important;
+        }
+
+        .print-header {
+            break-inside: avoid;
+        }
+
+        .section h2 {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .doc-table th {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .doc-table tbody tr:nth-child(even) {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .section {
+            page-break-inside: avoid;
+        }
+
+        .signature-area {
+            page-break-inside: avoid;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+    }
 </style>
 </head>
+
 <body>
 
 <!-- Print Toolbar -->
 <div class="toolbar">
-  <a href="{% url 'visa_application_detail' application.pk %}">← Back to Dashboard</a>
-  <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <a href="{% url 'visa_application_detail' application.pk %}">
+        ← Back to Application
+    </a>
+
+    <button type="button" onclick="window.print()">
+        Print / Save as PDF
+    </button>
 </div>
 
 <!-- Official Header -->
@@ -195,102 +414,146 @@
         <h1>VISA APPLICATION</h1>
         <div class="subtitle">Official Agency Document</div>
     </div>
+
     <div class="meta-box">
-        <div><strong>Ref:</strong> {{ application.application_number }}</div>
-        <div><strong>Date:</strong> {{ application.submitted_at|date:"Y-m-d" }}</div>
-        <div><strong>Status:</strong> {{ application.get_status_display }}</div>
+        <div>
+            <strong>Ref:</strong>
+            {{ application.application_number }}
+        </div>
+
+        <div>
+            <strong>Date:</strong>
+            {{ application.submitted_at|date:"Y-m-d" }}
+        </div>
+
+        <div>
+            <strong>Status:</strong>
+            {{ application.get_status_display }}
+        </div>
     </div>
 </div>
 
 <!-- Application Data Sections -->
 {% for section in sections %}
 <div class="section">
+
     <h2>{{ section.title }}</h2>
+
     {% if section.title == "Personal Information" or section.title == "Applicant Information" %}
-    <div class="data-grid">
-        <div class="data-row full-width">
-            <span class="data-label">Full Name</span>
-            <span class="data-value">{{ application.full_name|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Passport Number</span>
-            <span class="data-value mono">{{ application.passport_number|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Email</span>
-            <span class="data-value">{{ application.email|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Phone</span>
-            <span class="data-value">{{ application.phone|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Father's Name</span>
-            <span class="data-value">{{ application.father_name|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Father's Date of Birth</span>
-            <span class="data-value">{{ application.father_dob|date:"Y-m-d"|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Mother's Name</span>
-            <span class="data-value">{{ application.mother_name|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Mother's Date of Birth</span>
-            <span class="data-value">{{ application.mother_dob|date:"Y-m-d"|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Gender</span>
-            <span class="data-value">{{ application.get_gender_display|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">Date of Birth</span>
-            <span class="data-value">{{ application.date_of_birth|date:"Y-m-d"|default:"—" }}</span>
-        </div>
-        <div class="data-row">
-            <span class="data-label">National ID Number</span>
-            <span class="data-value mono">{{ application.national_id_number|default:"—" }}</span>
-        </div>
-    </div>
-    {% else %}
-    <div class="data-grid">
-        {% for label, value in section.rows %}
-            <div class="data-row {% if label == 'Address' or label == 'Present Address' or label == 'Permanent Address' or label == 'Employer Address' or label == 'Office Address' %}full-width{% endif %}">
-                <span class="data-label">{{ label }}</span>
-                <span class="data-value">{{ value|default:"—" }}</span>
+
+        <div class="data-grid">
+
+            <div class="data-row full-width">
+                <span class="data-label">Full Name</span>
+                <span class="data-value">{{ application.full_name|default:"—" }}</span>
             </div>
-        {% endfor %}
-    </div>
+
+            <div class="data-row">
+                <span class="data-label">Passport Number</span>
+                <span class="data-value mono">{{ application.passport_number|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Email</span>
+                <span class="data-value">{{ application.email|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Phone</span>
+                <span class="data-value">{{ application.phone|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Father's Name</span>
+                <span class="data-value">{{ application.father_name|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Father's Date of Birth</span>
+                <span class="data-value">{{ application.father_dob|date:"Y-m-d"|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Mother's Name</span>
+                <span class="data-value">{{ application.mother_name|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Mother's Date of Birth</span>
+                <span class="data-value">{{ application.mother_dob|date:"Y-m-d"|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Gender</span>
+                <span class="data-value">{{ application.get_gender_display|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">Date of Birth</span>
+                <span class="data-value">{{ application.date_of_birth|date:"Y-m-d"|default:"—" }}</span>
+            </div>
+
+            <div class="data-row">
+                <span class="data-label">National ID Number</span>
+                <span class="data-value mono">{{ application.national_id_number|default:"—" }}</span>
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="data-grid">
+
+            {% for label, value in section.rows %}
+                <div class="data-row {% if label == 'Address' or label == 'Present Address' or label == 'Permanent Address' or label == 'Employer Address' or label == 'Office Address' %}full-width{% endif %}">
+                    <span class="data-label">{{ label }}</span>
+                    <span class="data-value">{{ value|default:"—" }}</span>
+                </div>
+            {% endfor %}
+
+        </div>
+
     {% endif %}
+
 </div>
 {% endfor %}
 
 <!-- China Specific Section -->
 {% if china_sections %}
-<div class="section" style="margin-top: 30px;">
-    <h2 style="background-color: #eff6ff;">CHINA ADDITIONAL INFORMATION</h2>
+<div class="section china-section">
+
+    <h2>China — Additional Information</h2>
+
     {% for section in china_sections %}
-        <h3 style="font-size: 10pt; color: #1e3a8a; margin: 15px 0 5px 0; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3px;">
+
+        <h3 class="china-subheading">
             {{ section.title }}
         </h3>
+
         <div class="data-grid">
+
             {% for label, value in section.rows %}
                 <div class="data-row {% if label == 'Employer Address' or label == 'Name' %}full-width{% endif %}">
                     <span class="data-label">{{ label }}</span>
                     <span class="data-value">{{ value|default:"—" }}</span>
                 </div>
             {% endfor %}
+
         </div>
+
     {% endfor %}
+
 </div>
 {% endif %}
 
 <!-- Documents Checklist -->
 {% if snapshots %}
 <div class="section" style="margin-top: 30px; page-break-inside: auto;">
-    <h2>DOCUMENT CHECKLIST</h2>
+
+    <h2>Document Checklist</h2>
+
     <table class="doc-table">
+
         <thead>
             <tr>
                 <th style="width: 40%;">Document Title</th>
@@ -299,16 +562,25 @@
                 <th style="width: 20%;">File Name</th>
             </tr>
         </thead>
+
         <tbody>
             {% for snap in snapshots %}
             <tr>
+
                 <td>{{ snap.title }}</td>
+
                 <td>
-                    {% if snap.is_required and not snap.is_conditional %}Mandatory
-                    {% elif snap.is_conditional %}Conditional
-                    {% else %}Optional{% endif %}
+                    {% if snap.is_required and not snap.is_conditional %}
+                        Mandatory
+                    {% elif snap.is_conditional %}
+                        Conditional
+                    {% else %}
+                        Optional
+                    {% endif %}
                 </td>
+
                 <td>{{ snap.get_status_display }}</td>
+
                 <td>
                     {% for doc in snap.documents.all %}
                         {{ doc.original_filename|default:doc.file.name|truncatechars:20 }}
@@ -316,35 +588,44 @@
                         —
                     {% endfor %}
                 </td>
+
             </tr>
             {% endfor %}
         </tbody>
+
     </table>
+
 </div>
 {% endif %}
 
 <!-- Signature Area -->
 <div class="signature-area">
+
     <div class="signature-box">
         Applicant Signature
     </div>
+
     <div class="signature-box">
         Authorized Agency Officer
     </div>
+
 </div>
 
 <!-- Footer -->
 <div class="print-footer">
-    Generated on {% now "Y-m-d H:i" %} &middot; Visa Consultancy &middot; {{ application.application_number }}
+    Generated on {% now "Y-m-d H:i" %}
+    &middot; Visa Consultancy
+    &middot; {{ application.application_number }}
 </div>
 
 <script>
-  // Automatically trigger print dialog when opened in a new tab
-  window.addEventListener("load", function () {
+window.addEventListener("load", function () {
     if (window.location.search.indexOf("no-print") === -1) {
-        setTimeout(function () { window.print(); }, 500);
+        setTimeout(function () {
+            window.print();
+        }, 500);
     }
-  });
+});
 </script>
 
 </body>

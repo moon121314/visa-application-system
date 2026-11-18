@@ -1,38 +1,50 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
-{% block title %}Staff Created{% endblock %}
-{% block page_title %}Staff Created Successfully{% endblock %}
+{% block title %}Staff Account Created{% endblock %}
+{% block page_title %}Staff Account Created{% endblock %}
 
 {% block content %}
 <div class="max-w-2xl mx-auto mt-10">
     <div class="bg-white shadow-xl border border-slate-200 rounded-2xl p-8 text-center">
-        
+
         <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
             <i data-lucide="check-circle" class="w-10 h-10"></i>
         </div>
 
-        <h2 class="text-2xl font-bold text-slate-800 mb-2">Staff Account Created!</h2>
+        <h2 class="text-2xl font-bold text-slate-800 mb-2">
+            Staff account created successfully.
+        </h2>
+
         <p class="text-slate-500 mb-8">
-            Please copy these credentials now and send them securely to the staff member. 
-            <strong class="text-red-600">This password will not be shown again.</strong>
+            Copy the credentials below and share them securely with the staff member.
+            <strong class="text-red-600">This password will not be displayed again.</strong>
         </p>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-6 text-left mb-8 space-y-4">
             <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Login URL</label>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                    Login URL
+                </label>
                 <div class="flex items-center justify-between bg-white border border-slate-300 rounded-lg p-3">
-                    <span class="font-mono text-sm">http://127.0.0.1:8000/admin-panel/login/</span>
+                    <span class="font-mono text-sm break-all">{{ request.scheme }}://{{ request.get_host }}{% url 'admin_login' %}</span>
                 </div>
             </div>
+
             <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Username</label>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                    Username
+                </label>
                 <div class="flex items-center justify-between bg-white border border-slate-300 rounded-lg p-3">
                     <span class="font-mono text-sm font-bold">{{ staff.username }}</span>
                 </div>
             </div>
+
             <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Temporary Password</label>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">
+                    Temporary Password
+                </label>
                 <div class="flex items-center justify-between bg-white border border-slate-300 rounded-lg p-3">
                     <span class="font-mono text-sm text-red-600 font-bold">{{ password }}</span>
                 </div>

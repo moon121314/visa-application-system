@@ -1,76 +1,390 @@
-{% load i18n static %}
+
+{% load static i18n %}
+
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#123c32">
+
     <title>{% block title %}{% trans "Visa Application" %}{% endblock %}</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
+
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+
     {% block extra_head %}{% endblock %}
+
+    <style>
+        :root {
+            --site-green: #123c32;
+            --site-green-light: #1d5546;
+            --site-green-soft: #eaf2ed;
+            --site-red: #813c45;
+            --site-ink: #202a27;
+            --site-muted: #697671;
+            --site-border: #e1e7e3;
+            --site-paper: #f7f8f6;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            color: var(--site-ink);
+            background: var(--site-paper);
+        }
+
+        .site-header {
+            position: relative;
+            z-index: 20;
+            background: var(--site-green);
+            border-bottom: 3px solid var(--site-red);
+        }
+
+        .site-header-inner {
+            min-height: 82px;
+        }
+
+        .site-brand {
+            min-width: 0;
+            text-decoration: none;
+        }
+
+        .site-brand-name {
+            overflow-wrap: anywhere;
+            line-height: 1.3;
+        }
+
+        .site-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .site-nav-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            color: #dceae4;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 160ms ease, background 160ms ease;
+        }
+
+        .site-nav-link:hover {
+            color: #ffffff;
+        }
+
+        .site-nav-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 17px;
+            background: var(--site-green-light);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 160ms ease;
+        }
+
+        .site-nav-primary:hover {
+            background: #286b57;
+        }
+
+        .site-nav-login {
+            background: #ffffff;
+            color: var(--site-green);
+        }
+
+        .site-nav-login:hover {
+            background: #eaf2ed;
+            color: var(--site-green);
+        }
+
+        .lang-slider {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 3px;
+            border: 1px solid rgba(255,255,255,.25);
+            background: rgba(255,255,255,.10);
+        }
+
+        .lang-slider-thumb {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc(50% - 3px);
+            background: #ffffff;
+            transition: transform 240ms ease;
+        }
+
+        .lang-slider.bn-active .lang-slider-thumb {
+            transform: translateX(100%);
+        }
+
+        .lang-slider-btn {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 42px;
+            padding: 5px 9px;
+            color: #e0eae5;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color 160ms ease;
+        }
+
+        .lang-slider-btn.active {
+            color: var(--site-green);
+        }
+
+        .site-main {
+            width: 100%;
+            max-width: 1152px;
+            margin: 0 auto;
+            padding: 30px 24px 42px;
+        }
+
+        .site-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--site-border);
+            background: #ffffff;
+        }
+
+        .site-footer-inner {
+            min-height: 76px;
+        }
+
+        .site-footer-credit {
+            color: var(--site-muted);
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border: 1px solid var(--site-border);
+            border-left-width: 4px;
+            background: #ffffff;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .alert-success {
+            border-left-color: #28734f;
+            background: #f0f7f2;
+            color: #245c3d;
+        }
+
+        .alert-error {
+            border-left-color: #a33e46;
+            background: #fff4f3;
+            color: #87333b;
+        }
+
+        .alert-warning {
+            border-left-color: #a47a35;
+            background: #fffbef;
+            color: #795b25;
+        }
+
+        @media (max-width: 767px) {
+            .site-header-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 16px;
+                padding-top: 17px;
+                padding-bottom: 17px;
+            }
+
+            .site-brand {
+                width: 100%;
+            }
+
+            .site-nav {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 10px 16px;
+            }
+
+            .site-main {
+                padding: 22px 16px 32px;
+            }
+
+            .site-footer-inner {
+                align-items: flex-start;
+                flex-direction: column;
+                justify-content: center;
+                gap: 6px;
+                padding-top: 18px;
+                padding-bottom: 18px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .site-nav {
+                gap: 9px 12px;
+            }
+
+            .site-nav-link {
+                font-size: 13px;
+            }
+
+            .site-nav-primary {
+                min-height: 36px;
+                padding: 0 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+<body class="min-h-screen flex flex-col">
 
 <header class="site-header">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="site-header-inner max-w-6xl mx-auto px-4 flex items-center justify-between gap-6">
 
-        <a href="/" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+        <!-- Brand -->
+        <a href="/" class="site-brand flex items-center gap-3 transition-opacity hover:opacity-90">
+
             {% if company %}
                 {% if company.logo %}
-                    <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="h-10 w-auto object-contain bg-white rounded p-1 shadow-sm">
+                    <img
+                        src="{{ company.logo.url }}"
+                        alt="{{ company.name }}"
+                        class="h-11 max-w-28 object-contain bg-white p-1">
                 {% else %}
-                    <div class="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center font-bold text-white">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center bg-white/15 text-lg font-bold text-white">
                         {{ company.name|first|upper }}
                     </div>
                 {% endif %}
-                <span class="text-xl font-bold text-white tracking-tight">{{ company.name }}</span>
+
+                <span class="site-brand-name text-xl font-semibold tracking-tight text-white">
+                    {{ company.name }}
+                </span>
+
             {% else %}
-                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M21,16V14L13,9V3.5A1.5,1.5 0 0,0 11.5,2A1.5,1.5 0 0,0 10,3.5V9L2,14V16L10,13.5V19L8,20.5V22L11.5,21L15,22V20.5L13,19V13.5L21,16Z" /></svg>
-                <span class="text-xl font-bold text-white tracking-tight">Visa Portal</span>
+                <svg
+                    class="h-9 w-9 shrink-0 text-white"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path d="M21,16V14L13,9V3.5A1.5,1.5 0 0,0 11.5,2A1.5,1.5 0 0,0 10,3.5V9L2,14V16L10,13.5V19L8,20.5V22L11.5,21L15,22V20.5L13,19V13.5L21,16Z" />
+                </svg>
+
+                <span class="site-brand-name text-xl font-semibold tracking-tight text-white">
+                    Visa Portal
+                </span>
             {% endif %}
+
         </a>
 
-        <nav class="flex gap-4 text-sm items-center">
+        <!-- Navigation -->
+        <nav class="site-nav" aria-label="Main navigation">
+
             {% if company %}
-                <a href="{% url 'visa_apply' company.slug %}" class="text-emerald-100 hover:text-white font-medium transition-colors">{% trans "Apply for Visa" %}</a>
-                <a href="{% url 'track_application' company.slug %}" class="text-emerald-100 hover:text-white font-medium transition-colors">{% trans "Check Status" %}</a>
+                <a
+                    href="{% url 'visa_apply' company.slug %}"
+                    class="site-nav-link">
+                    {% trans "Apply for Visa" %}
+                </a>
+
+                <a
+                    href="{% url 'track_application' company.slug %}"
+                    class="site-nav-link">
+                    {% trans "Check Status" %}
+                </a>
             {% endif %}
 
+            <!-- Language Switcher -->
             {% get_current_language as CURRENT_LANG %}
             {% get_available_languages as AVAILABLE_LANGUAGES %}
 
-            <div class="lang-slider {% if CURRENT_LANG != 'en' %}bn-active{% endif %}" id="langSlider" role="group" aria-label="{% trans 'Language' %}">
+            <div
+                class="lang-slider {% if CURRENT_LANG != 'en' %}bn-active{% endif %}"
+                id="langSlider"
+                role="group"
+                aria-label="{% trans 'Language' %}">
+
                 <span class="lang-slider-thumb" aria-hidden="true"></span>
+
                 {% for lang_code, lang_name in AVAILABLE_LANGUAGES %}
-                <a href="{% url 'switch_language_redirect' lang_code %}?next={{ request.get_full_path|urlencode }}"
-                   class="lang-slider-btn {% if CURRENT_LANG == lang_code %}active{% endif %}"
-                   data-lang="{{ lang_code }}"
-                   {% if CURRENT_LANG == lang_code %}aria-current="true"{% endif %}>
-                    {{ lang_name }}
-                </a>
+                    <a
+                        href="{% url 'switch_language_redirect' lang_code %}?next={{ request.get_full_path|urlencode }}"
+                        class="lang-slider-btn {% if CURRENT_LANG == lang_code %}active{% endif %}"
+                        data-lang="{{ lang_code }}"
+                        {% if CURRENT_LANG == lang_code %}aria-current="true"{% endif %}>
+                        {{ lang_name }}
+                    </a>
                 {% endfor %}
             </div>
 
-            {# STAGE 4 EDIT: Added Public Links and Companies nav entries below #}
+            <!-- Staff Navigation -->
             {% if user.is_staff and '/admin-panel/' in request.path %}
-                <a href="/admin-panel/dashboard/" class="bg-emerald-800 px-4 py-2 rounded-lg text-white hover:bg-emerald-700 ml-2 transition-colors">{% trans "Dashboard" %}</a>
-                <a href="/admin-panel/public-links/" class="text-emerald-100 hover:text-white ml-2">Public Links</a>
+
+                <a
+                    href="/admin-panel/dashboard/"
+                    class="site-nav-primary">
+                    {% trans "Dashboard" %}
+                </a>
+
+                <a
+                    href="/admin-panel/public-links/"
+                    class="site-nav-link">
+                    Public Links
+                </a>
+
                 {% if user.is_superuser %}
-                <a href="/admin-panel/companies/" class="text-emerald-100 hover:text-white ml-2">Companies</a>
+                    <a
+                        href="/admin-panel/companies/"
+                        class="site-nav-link">
+                        Companies
+                    </a>
                 {% endif %}
-                <a href="/admin-panel/logout/" class="text-emerald-100 hover:text-white ml-2">{% trans "Logout" %}</a>
+
+                <a
+                    href="/admin-panel/logout/"
+                    class="site-nav-link">
+                    {% trans "Logout" %}
+                </a>
+
             {% else %}
-                <a href="/admin-panel/login/" class="bg-emerald-500 hover:bg-emerald-400 px-4 py-2 rounded-lg text-white ml-2 font-medium transition-colors shadow-sm">{% trans "Staff Login" %}</a>
+
+                <a
+                    href="/admin-panel/login/"
+                    class="site-nav-primary site-nav-login">
+                    {% trans "Staff Login" %}
+                </a>
+
             {% endif %}
+
         </nav>
     </div>
 </header>
 
-<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+<!-- Main Content -->
+<main class="site-main flex-1">
+
     {% if messages %}
-        <div class="mb-4 space-y-2">
+        <div class="mb-6 space-y-3" aria-live="polite">
             {% for message in messages %}
                 <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-error{% else %}alert-warning{% endif %}">
                     {{ message }}
@@ -78,39 +392,82 @@
             {% endfor %}
         </div>
     {% endif %}
+
     {% block content %}{% endblock %}
+
 </main>
 
-<footer class="border-t border-gray-200 bg-white mt-auto">
-    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center text-sm text-gray-600">
-        <p>&copy; {% now "Y" %} {% if company %}{{ company.name }}{% else %}Visa Portal{% endif %}. All rights reserved.</p>
-        <p class="mt-2 md:mt-0">Designed and Developed by IGL Web Ltd</p>
+<!-- Footer -->
+<footer class="site-footer">
+    <div class="site-footer-inner max-w-6xl mx-auto px-4 flex items-center justify-between text-sm">
+
+        <p class="text-slate-600">
+            &copy; {% now "Y" %}
+            {% if company %}
+                {{ company.name }}
+            {% else %}
+                Visa Portal
+            {% endif %}.
+            All rights reserved.
+        </p>
+
+        <p class="site-footer-credit">
+            Designed and Developed by IGL Web Ltd
+        </p>
+
     </div>
 </footer>
 
+<!-- JavaScript Dependencies -->
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- Language Switcher -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     var slider = document.getElementById("langSlider");
-    if (!slider) return;
-    var btns = slider.querySelectorAll(".lang-slider-btn");
-    var secondLang = btns.length > 1 ? btns[1].dataset.lang : null;
-    btns.forEach(function (btn) {
-        btn.addEventListener("click", function (e) {
-            if (this.classList.contains("active")) { e.preventDefault(); return; }
-            e.preventDefault();
+
+    if (!slider) {
+        return;
+    }
+
+    var buttons = slider.querySelectorAll(".lang-slider-btn");
+    var secondLang = buttons.length > 1
+        ? buttons[1].dataset.lang
+        : null;
+
+    buttons.forEach(function (button) {
+        button.addEventListener("click", function (event) {
+            if (this.classList.contains("active")) {
+                event.preventDefault();
+                return;
+            }
+
+            event.preventDefault();
+
             var goRight = this.dataset.lang === secondLang;
+
             slider.classList.toggle("bn-active", goRight);
-            btns.forEach(function (b) { b.classList.remove("active"); b.removeAttribute("aria-current"); });
+
+            buttons.forEach(function (item) {
+                item.classList.remove("active");
+                item.removeAttribute("aria-current");
+            });
+
             this.classList.add("active");
             this.setAttribute("aria-current", "true");
-            var href = this.href;
-            setTimeout(function () { window.location.href = href; }, 280);
+
+            var destination = this.href;
+
+            window.setTimeout(function () {
+                window.location.href = destination;
+            }, 280);
         });
     });
 });
 </script>
+
 {% block extra_scripts %}{% endblock %}
+
 </body>
 </html>

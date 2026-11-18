@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -5,8 +6,45 @@
 {% block page_title %}Django Admin{% endblock %}
 
 {% block content %}
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: calc(100vh - 140px);">
-    <!-- Loads the native Django Admin inside an iframe -->
-    <iframe src="/admin/" class="w-full h-full border-0" title="Django Admin"></iframe>
+<div class="flex min-h-[calc(100vh-150px)] flex-col">
+
+    <!-- Page Introduction -->
+    <div class="mb-5 flex flex-col gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <div class="mb-2 flex items-center gap-3">
+                <span class="h-1 w-8 bg-rose-800"></span>
+                <span class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+                    System Management
+                </span>
+            </div>
+
+            <h2 class="text-xl font-semibold tracking-tight text-slate-900">
+                Django Administration
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+                Access the built-in Django administration interface.
+            </p>
+        </div>
+
+        <a href="/admin/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-800 hover:text-emerald-800">
+            <i data-lucide="external-link" class="h-4 w-4"></i>
+            Open in New Tab
+        </a>
+    </div>
+
+    <!-- Django Admin Workspace -->
+    <div class="min-h-[600px] flex-1 overflow-hidden border border-slate-200 bg-white">
+        <iframe
+            src="/admin/"
+            class="h-full min-h-[600px] w-full border-0"
+            title="Django Administration"
+            loading="eager">
+        </iframe>
+    </div>
+
 </div>
 {% endblock %}

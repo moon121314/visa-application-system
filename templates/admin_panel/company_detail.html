@@ -1,131 +1,324 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
 {% block title %}{{ company.name }}{% endblock %}
-{% block page_title %}{{ company.name }}{% endblock %}
+{% block page_title %}Agency Details{% endblock %}
 
 {% block content %}
-<div class="mb-6 flex justify-between items-center">
-    <div class="flex items-center gap-3">
-        <a href="{% url 'manage_companies' %}" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+
+<div class="space-y-6">
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+        <div class="flex items-start gap-3">
+            <a
+                href="{% url 'manage_companies' %}"
+                class="shrink-0 p-2.5 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors"
+                title="Back to agencies"
+            >
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </a>
+
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h2 class="text-xl font-semibold text-slate-800">
+                        {{ company.name }}
+                    </h2>
+
+                    {% if company.status == "active" %}
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md text-xs font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                        Active
+                    </span>
+
+                    {% elif company.status == "suspended" %}
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 border border-rose-200 text-rose-800 rounded-md text-xs font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                        Suspended
+                    </span>
+
+                    {% else %}
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-700 rounded-md text-xs font-semibold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                        Archived
+                    </span>
+                    {% endif %}
+                </div>
+
+                <p class="text-sm text-slate-500 mt-1 font-mono break-all">
+                    /apply/{{ company.slug }}/
+                </p>
+            </div>
+        </div>
+
+        {% if can_edit %}
+        <a
+            href="{% url 'edit_company' company.slug %}"
+            class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors shadow-sm"
+        >
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+            Edit Agency
         </a>
-        <div>
-            <h2 class="text-xl font-bold text-slate-800">{{ company.name }}</h2>
-            <p class="text-sm text-slate-500">/apply/{{ company.slug }}/</p>
-        </div>
-        {% if company.status == "active" %}
-            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold ml-2">Active</span>
-        {% elif company.status == "suspended" %}
-            <span class="px-2.5 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold ml-2">Suspended</span>
-        {% else %}
-            <span class="px-2.5 py-1 bg-slate-200 text-slate-700 rounded-full text-xs font-bold ml-2">Archived</span>
         {% endif %}
+
     </div>
-    {% if can_edit %}
-    <a href="{% url 'edit_company' company.slug %}" class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-lg font-medium transition-colors shadow-sm">
-        Edit Company
-    </a>
+
+    <!-- STATISTICS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Total Applications
+                </span>
+                <div class="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center">
+                    <i data-lucide="file-text" class="w-4 h-4 text-primary"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-semibold text-slate-800 tabular-nums">
+                {{ app_count }}
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Applications submitted</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Members
+                </span>
+                <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-600"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-semibold text-slate-800 tabular-nums">
+                {{ member_count }}
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Agency members</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Requirements
+                </span>
+                <div class="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-700"></i>
+                </div>
+            </div>
+            <div class="text-3xl font-semibold text-slate-800 tabular-nums">
+                {{ requirements_count }}
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Configured requirements</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Created
+                </span>
+                <div class="w-9 h-9 rounded-lg bg-slate-100 flex items-center justify-center">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-slate-600"></i>
+                </div>
+            </div>
+            <div class="text-xl font-semibold text-slate-800 tabular-nums">
+                {{ company.created_at|date:"Y-m-d" }}
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Agency registration date</p>
+        </div>
+
+    </div>
+
+    <!-- COMPANY INFORMATION -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+
+        <div class="px-5 py-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+                <i data-lucide="building-2" class="w-4 h-4 text-primary"></i>
+                <h3 class="text-sm font-semibold text-slate-800">
+                    Agency Information
+                </h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Registered company details and contact information.
+            </p>
+        </div>
+
+        <div class="p-5">
+            <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 text-sm">
+
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                        Company Name
+                    </dt>
+                    <dd class="text-slate-800 font-medium">
+                        {{ company.name }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                        URL Slug
+                    </dt>
+                    <dd class="text-slate-800 font-mono">
+                        {{ company.slug }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                        Email Address
+                    </dt>
+                    <dd class="text-slate-800 break-all">
+                        {{ company.email|default:"—" }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                        Phone Number
+                    </dt>
+                    <dd class="text-slate-800">
+                        {{ company.phone|default:"—" }}
+                    </dd>
+                </div>
+
+                <div class="md:col-span-2">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1">
+                        Address
+                    </dt>
+                    <dd class="text-slate-800 leading-relaxed">
+                        {{ company.address|default:"—"|linebreaksbr }}
+                    </dd>
+                </div>
+
+                {% if company.suspension_reason %}
+                <div class="md:col-span-2 p-4 bg-rose-50 border border-rose-200 rounded-lg">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-rose-700 mb-1">
+                        Suspension Reason
+                    </dt>
+                    <dd class="text-sm text-rose-800">
+                        {{ company.suspension_reason }}
+                    </dd>
+                </div>
+                {% endif %}
+
+            </dl>
+        </div>
+    </div>
+
+    <!-- APPLICATIONS BY STATUS -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+
+        <div class="px-5 py-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+                <i data-lucide="chart-column" class="w-4 h-4 text-primary"></i>
+                <h3 class="text-sm font-semibold text-slate-800">
+                    Applications by Status
+                </h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Distribution of this agency's applications across statuses.
+            </p>
+        </div>
+
+        <div class="p-5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {% for status, count in app_by_status.items %}
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        {{ status }}
+                    </div>
+                    <div class="text-2xl font-semibold text-slate-800 mt-2 tabular-nums">
+                        {{ count }}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-span-full py-8 text-center text-sm text-slate-500">
+                    No application status records available.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ADMINISTRATIVE ACTIONS -->
+    {% if is_root %}
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+
+        <div class="px-5 py-4 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+                <i data-lucide="settings-2" class="w-4 h-4 text-primary"></i>
+                <h3 class="text-sm font-semibold text-slate-800">
+                    Administrative Actions
+                </h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Manage the agency's current operating status.
+            </p>
+        </div>
+
+        <div class="p-5">
+            <div class="flex flex-wrap items-center gap-3">
+
+                {% if company.status != "active" %}
+                <form method="post" action="{% url 'activate_company' company.slug %}" class="inline">
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold transition-colors"
+                    >
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        Activate Agency
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if company.status == "active" %}
+                <form method="post" action="{% url 'suspend_company' company.slug %}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    {% csrf_token %}
+                    <input
+                        type="text"
+                        name="reason"
+                        placeholder="Suspension reason (optional)"
+                        class="border border-slate-300 rounded-lg px-3 py-2.5 text-sm min-w-[240px] focus:outline-none focus:border-primary"
+                    >
+                    <button
+                        type="submit"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-700 hover:bg-rose-800 text-white rounded-lg text-sm font-semibold transition-colors"
+                    >
+                        <i data-lucide="pause-circle" class="w-4 h-4"></i>
+                        Suspend Agency
+                    </button>
+                </form>
+                {% endif %}
+
+                {% if company.status != "archived" %}
+                <form
+                    method="post"
+                    action="{% url 'archive_company' company.slug %}"
+                    class="inline"
+                    onsubmit="return confirm('Archive this company? Applications remain intact.');"
+                >
+                    {% csrf_token %}
+                    <button
+                        type="submit"
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-sm font-semibold transition-colors"
+                    >
+                        <i data-lucide="archive" class="w-4 h-4"></i>
+                        Archive Agency
+                    </button>
+                </form>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
     {% endif %}
+
 </div>
 
-<!-- Stats row -->
-<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-    <div class="bg-white border border-slate-200 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-slate-500 mb-1">Total Applications</div>
-        <div class="text-3xl font-bold text-slate-800">{{ app_count }}</div>
-    </div>
-    <div class="bg-white border border-slate-200 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-slate-500 mb-1">Members</div>
-        <div class="text-3xl font-bold text-slate-800">{{ member_count }}</div>
-    </div>
-    <div class="bg-white border border-slate-200 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-slate-500 mb-1">Requirements</div>
-        <div class="text-3xl font-bold text-slate-800">{{ requirements_count }}</div>
-    </div>
-    <div class="bg-white border border-slate-200 rounded-xl p-5">
-        <div class="text-xs font-bold uppercase text-slate-500 mb-1">Created</div>
-        <div class="text-lg font-bold text-slate-800">{{ company.created_at|date:"Y-m-d" }}</div>
-    </div>
-</div>
-
-<!-- Company info -->
-<div class="bg-white border border-slate-200 rounded-xl p-6 mb-6">
-    <h3 class="text-lg font-bold text-slate-800 mb-4">Company Info</h3>
-    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-        <div>
-            <dt class="text-slate-500 font-medium">Name</dt>
-            <dd class="text-slate-800 font-semibold">{{ company.name }}</dd>
-        </div>
-        <div>
-            <dt class="text-slate-500 font-medium">Slug</dt>
-            <dd class="text-slate-800 font-mono">{{ company.slug }}</dd>
-        </div>
-        <div>
-            <dt class="text-slate-500 font-medium">Email</dt>
-            <dd class="text-slate-800">{{ company.email|default:"—" }}</dd>
-        </div>
-        <div>
-            <dt class="text-slate-500 font-medium">Phone</dt>
-            <dd class="text-slate-800">{{ company.phone|default:"—" }}</dd>
-        </div>
-        <div class="md:col-span-2">
-            <dt class="text-slate-500 font-medium">Address</dt>
-            <dd class="text-slate-800">{{ company.address|default:"—"|linebreaksbr }}</dd>
-        </div>
-        {% if company.suspension_reason %}
-        <div class="md:col-span-2">
-            <dt class="text-slate-500 font-medium">Suspension Reason</dt>
-            <dd class="text-red-700">{{ company.suspension_reason }}</dd>
-        </div>
-        {% endif %}
-    </dl>
-</div>
-
-<!-- Applications by status -->
-<div class="bg-white border border-slate-200 rounded-xl p-6 mb-6">
-    <h3 class="text-lg font-bold text-slate-800 mb-4">Applications by Status</h3>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {% for status, count in app_by_status.items %}
-        <div class="bg-slate-50 rounded-lg p-3 text-center">
-            <div class="text-xs font-bold uppercase text-slate-500">{{ status }}</div>
-            <div class="text-xl font-bold text-slate-800">{{ count }}</div>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-
-<!-- Admin actions -->
-{% if is_root %}
-<div class="bg-white border border-slate-200 rounded-xl p-6">
-    <h3 class="text-lg font-bold text-slate-800 mb-4">Admin Actions</h3>
-    <div class="flex flex-wrap gap-3">
-        {% if company.status != "active" %}
-        <form method="post" action="{% url 'activate_company' company.slug %}" class="inline">
-            {% csrf_token %}
-            <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors">
-                Activate
-            </button>
-        </form>
-        {% endif %}
-        {% if company.status == "active" %}
-        <form method="post" action="{% url 'suspend_company' company.slug %}" class="inline-flex items-center gap-2">
-            {% csrf_token %}
-            <input type="text" name="reason" placeholder="Reason (optional)" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            <button type="submit" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors">
-                Suspend
-            </button>
-        </form>
-        {% endif %}
-        {% if company.status != "archived" %}
-        <form method="post" action="{% url 'archive_company' company.slug %}" class="inline" onsubmit="return confirm('Archive this company? Applications remain intact.');">
-            {% csrf_token %}
-            <button type="submit" class="px-5 py-2.5 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-medium transition-colors">
-                Archive
-            </button>
-        </form>
-        {% endif %}
-    </div>
-</div>
-{% endif %}
 {% endblock %}

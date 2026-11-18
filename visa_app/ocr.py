@@ -1,11 +1,10 @@
-import re
-
+﻿import re
 import pytesseract
 from PIL import Image
 from pdf2image import convert_from_path
 from pdf2image.exceptions import PDFInfoNotInstalledError, PDFPageCountError, PDFSyntaxError
 
-# ── CONFIGURATION ──────────────────────────────────────────────
+# â”€â”€ CONFIGURATION â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 POPPLER_PATH = r"C:\Users\Felna Tech\Downloads\Release-26.09.0-0\poppler-26.09.0\Library\bin"
 
@@ -102,3 +101,4 @@ def scan_passport(file_path):
         return None
 
     return data
+
