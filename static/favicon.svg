@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Visa Portal">
+  <rect width="64" height="64" rx="14" fill="#047857"/>
+  <path fill="#fff" d="M32 10c-2.2 0-4 1.8-4 4v13L10 37v7l18-5.6V51l-5 3.7V59l9-3 9 3v-4.3L36 51V38.4L54 44v-7L36 27V14c0-2.2-1.8-4-4-4Z"/>
+</svg>

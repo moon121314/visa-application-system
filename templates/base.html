@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{% trans "Visa Application" %}{% endblock %}</title>
+    <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -62,7 +63,7 @@
                 {% endif %}
                 <a href="/admin-panel/logout/" class="text-emerald-100 hover:text-white ml-2">{% trans "Logout" %}</a>
             {% else %}
-                <a href="/admin-panel/login/" class="bg-emerald-500 hover:bg-emerald-400 px-4 py-2 rounded-lg text-white ml-2 font-medium transition-colors shadow-sm">{% trans "Staff Login" %}</a>
+                <a href="{% url 'admin_login' %}" class="bg-emerald-500 hover:bg-emerald-400 px-4 py-2 rounded-lg text-white ml-2 font-medium transition-colors shadow-sm">{% trans "Staff Login" %}</a>
             {% endif %}
         </nav>
     </div>

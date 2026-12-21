@@ -1,7 +1,4 @@
-"""
-Django settings — Visa Application Management System.
-Works locally with SQLite. Add production DB config later when deploying.
-"""
+
 
 import os
 from pathlib import Path
@@ -17,7 +14,16 @@ load_dotenv(BASE_DIR / ".env")
 # =========================================================
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() == "true"
+
+
+def _env_flag(value, default=False):
+    """Parse common boolean environment values without weakening safe defaults."""
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+DEBUG = _env_flag(os.environ.get("DJANGO_DEBUG"), default=False)
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -26,8 +32,8 @@ ALLOWED_HOSTS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://127.0.0.1:8000",
-    "http://localhost:8000",
+    "http://127.0.0.1:8001",
+    "http://localhost:8001",
 ]
 
 # =========================================================

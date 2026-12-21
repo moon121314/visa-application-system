@@ -3,10 +3,20 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth.views import LogoutView
 from django.urls import include, path, reverse_lazy
+from django.views.static import serve
+
+
+def favicon(request):
+    return serve(request, "favicon.svg", document_root=settings.BASE_DIR / "static")
 
 from visa_app.views import SecureLoginView
 
 urlpatterns = [
+    path(
+        "favicon.ico",
+        favicon,
+        name="favicon",
+    ),
     # Django's built-in admin panel
     path("admin/", admin.site.urls),
     # Custom Staff Login/Logout

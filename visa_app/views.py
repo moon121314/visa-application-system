@@ -467,7 +467,12 @@ def _build_china_print(application):
 
 
 def welcome_page(request):
-    return render(request, "visa_app/welcome.html")
+    company = (
+        Company.objects.filter(is_active=True, status="active")
+        .order_by("created_at", "pk")
+        .first()
+    )
+    return render(request, "visa_app/welcome.html", {"company": company})
 
 
 def _render_apply_form(request, company, public_link=None):
@@ -711,7 +716,9 @@ def apply_home(request, company_slug):
     Redirects to /f/<token>/ if the company has a default link.
     Otherwise renders the form inline (legacy behaviour).
     """
-    company = get_object_or_404(Company, slug=company_slug, is_active=True)
+    company = get_object_or_404(
+        Company, slug=company_slug, is_active=True, status="active"
+    )
     if company.default_public_link:
         return redirect("apply_via_link", token=company.default_public_link.token)
     return _render_apply_form(request, company, public_link=None)
@@ -726,7 +733,9 @@ def apply_via_link(request, token):
 
 
 def track_application(request, company_slug):
-    company = get_object_or_404(Company, slug=company_slug, is_active=True)
+    company = get_object_or_404(
+        Company, slug=company_slug, is_active=True, status="active"
+    )
     application, error = None, None
     if request.method == "POST":
         app_num = request.POST.get("application_number", "").strip().upper()
@@ -1070,6 +1079,72 @@ def application_list(request):
             "profiles": ApplicantProfile.objects.filter(is_active=True).order_by(
                 "name"
             ),
+        },
+    )
+
+
+@login_required
+@staff_required
+def manage_clients(request):
+    """Show a tenant-scoped directory of applicants grouped by phone number."""
+    query = request.GET.get("q", "").strip()
+    applications = tenant_scope_qs(
+        Application.objects.all(), request.user
+    ).order_by("-submitted_at").values(
+        "full_name", "phone", "email", "passport_number"
+    )
+    if query:
+        applications = applications.filter(
+            Q(full_name__icontains=query)
+            | Q(phone__icontains=query)
+            | Q(passport_number__icontains=query)
+            | Q(email__icontains=query)
+        )
+
+    clients = {}
+    for application in applications:
+        phone = application["phone"]
+        if phone not in clients:
+            clients[phone] = {
+                **application,
+                "total_applications": 0,
+            }
+        clients[phone]["total_applications"] += 1
+
+    return render(
+        request,
+        "admin_panel/manage_clients.html",
+        {
+            "clients": clients.values(),
+            "company": get_user_company(request.user),
+            "q": query,
+        },
+    )
+
+
+@login_required
+@staff_required
+def client_detail(request, phone):
+    """Show one client's tenant-scoped application history."""
+    applications = tenant_scope_qs(
+        Application.objects.select_related("country", "visa_type"), request.user
+    ).filter(phone=phone).order_by("-submitted_at")
+    first_application = applications.first()
+    if first_application is None:
+        raise Http404()
+
+    return render(
+        request,
+        "admin_panel/client_detail.html",
+        {
+            "applications": applications,
+            "client_info": {
+                "name": first_application.full_name,
+                "phone": first_application.phone,
+                "email": first_application.email,
+                "passport": first_application.passport_number,
+            },
+            "company": get_user_company(request.user),
         },
     )
 

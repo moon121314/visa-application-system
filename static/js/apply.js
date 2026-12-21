@@ -162,7 +162,7 @@
         const file = this.files[0];
         if (!file) return;
 
-        ocrStatus.className = "mt-3 text-sm font-medium text-blue-600";
+        ocrStatus.className = "mt-3 text-sm font-medium text-emerald-600";
         ocrStatus.textContent = "Scanning document, please wait...";
 
         const formData = new FormData();
@@ -623,7 +623,7 @@
         country: countrySel.value,
       });
       checklistBox.innerHTML =
-        '<p class="text-blue-500 text-sm text-center py-6">⏳ Loading documents...</p>';
+        '<p class="text-emerald-600 text-sm text-center py-6">⏳ Loading documents...</p>';
 
       fetch(`/api/${companySlug}/checklist/?` + params.toString())
         .then(function (response) {

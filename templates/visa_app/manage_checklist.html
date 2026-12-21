@@ -45,7 +45,7 @@
                         </td>
                         <td class="px-5 py-4 text-xs">
                             {% for profile in req.required_for_profiles.all %}
-                                <span class="inline-block bg-blue-50 text-blue-700 px-2 py-1 rounded-md mb-1 font-medium">{{ profile.name }}</span>
+                                <span class="inline-block bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md mb-1 font-medium">{{ profile.name }}</span>
                             {% empty %}
                                 <span class="text-slate-400 italic">All Profiles</span>
                             {% endfor %}

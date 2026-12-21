@@ -48,7 +48,7 @@
                         </td>
                         <td class="px-5 py-4 text-right">
                             <div class="inline-flex gap-1.5">
-                                <a href="{% url 'edit_public_link' link.id %}" class="px-2.5 py-1.5 text-xs font-medium bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md">Edit</a>
+                                <a href="{% url 'edit_public_link' link.id %}" class="px-2.5 py-1.5 text-xs font-medium bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-md">Edit</a>
                                 <a href="{% url 'public_link_preview' link.id %}" target="_blank" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md">Preview</a>
                                 <a href="{% url 'public_link_qr' link.id %}" download="qr-{{ link.token|slice:':8' }}.png" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md">QR</a>
                                 <form method="post" action="{% url 'toggle_public_link' link.id %}" class="inline">
@@ -68,7 +68,7 @@
     </div>
 </div>
 
-<div class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-5 text-sm text-blue-900">
+<div class="mt-6 bg-emerald-50 border border-emerald-200 rounded-xl p-5 text-sm text-emerald-900">
     <strong class="block mb-2">How Public Links work</strong>
     <p>Share the URL with clients. They can submit applications directly — every submission is attached to your agency. Each link can be deactivated or have an expiry date. Use the QR code to print or embed on marketing materials.</p>
 </div>

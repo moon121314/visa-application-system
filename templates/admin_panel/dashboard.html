@@ -97,10 +97,10 @@
 
   <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
     <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Submitted</span>
-      <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Submitted</span>
+      <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
     </div>
-    <div class="text-3xl font-bold text-blue-700">{{ metrics.submitted }}</div>
+    <div class="text-3xl font-bold text-emerald-700">{{ metrics.submitted }}</div>
   </div>
 
   <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
@@ -236,7 +236,7 @@
           <td class="px-5 py-3 text-slate-600 text-xs">{{ app.country.name }}</td>
           <td class="px-5 py-3">
             {% if app.status == "submitted" %}
-              <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">Submitted</span>
+              <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold">Submitted</span>
             {% elif app.status == "under_review" %}
               <span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-xs font-semibold">Under Review</span>
             {% elif app.status == "needs_action" %}

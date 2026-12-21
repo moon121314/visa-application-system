@@ -48,6 +48,12 @@ urlpatterns = [
     # ADMIN PANEL
     path("admin-panel/dashboard/", views.agency_dashboard, name="agency_dashboard"),
     path("admin-panel/applications/", views.application_list, name="application_list"),
+    path("admin-panel/clients/", views.manage_clients, name="manage_clients"),
+    path(
+        "admin-panel/clients/<str:phone>/",
+        views.client_detail,
+        name="client_detail",
+    ),
     path(
         "admin-panel/toggle-documents/",
         views.toggle_documents_section,

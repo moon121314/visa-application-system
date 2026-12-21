@@ -4,14 +4,14 @@
 {% block content %}
 <div class="max-w-2xl mx-auto mt-10">
     <div class="bg-white shadow rounded-lg p-8">
-        <h1 class="text-2xl font-semibold text-blue-900 mb-2">Track Your Application</h1>
+        <h1 class="text-2xl font-semibold text-emerald-900 mb-2">Track Your Application</h1>
         <p class="text-gray-600 mb-6 text-sm">Enter your reference number (e.g., VISA-2026-12345) to check your status.</p>
 
         <form method="post" class="flex gap-3 mb-6">
             {% csrf_token %}
             <input type="text" name="application_number" placeholder="VISA-2026-XXXXX" required
                    class="flex-1 border rounded px-4 py-2 uppercase">
-            <button type="submit" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800">
+            <button type="submit" class="bg-emerald-700 text-white px-6 py-2 rounded hover:bg-emerald-800">
                 Track
             </button>
         </form>
@@ -53,7 +53,7 @@
                                 {% if application.status == 'approved' %}bg-green-100 text-green-800
                                 {% elif application.status == 'rejected' %}bg-red-100 text-red-800
                                 {% elif application.status == 'needs_action' %}bg-amber-100 text-amber-800
-                                {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                {% else %}bg-emerald-100 text-emerald-800{% endif %}">
                                 {{ application.get_status_display }}
                             </span>
                         </dd>

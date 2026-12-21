@@ -121,6 +121,21 @@ class TenantIsolationTest(TestCase):
         self.assertIn(self.app_a.pk, app_ids)
         self.assertNotIn(self.app_b.pk, app_ids)
 
+    def test_client_directory_and_detail_are_tenant_scoped(self):
+        self.client.login(username="usera", password="testpass123")
+
+        response = self.client.get(reverse("manage_clients"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Alice A")
+        self.assertNotContains(response, "Bob B")
+
+        own_detail = self.client.get(reverse("client_detail", args=[self.app_a.phone]))
+        self.assertEqual(own_detail.status_code, 200)
+        self.assertContains(own_detail, self.app_a.application_number)
+
+        other_detail = self.client.get(reverse("client_detail", args=[self.app_b.phone]))
+        self.assertEqual(other_detail.status_code, 404)
+
     def test_staff_without_membership_denied(self):
         self.client.login(username="loner", password="testpass123")
         response = self.client.get(reverse("application_list"))

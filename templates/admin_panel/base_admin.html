@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     <style>
         body { font-family: 'Inter', sans-serif; }
-        .bg-primary      { background-color: #059669; }
-        .bg-primary-dark { background: linear-gradient(160deg, #064e3b 0%, #065f46 50%, #047857 100%); }
-        .text-primary    { color: #047857; }
+        .bg-primary      { background-color: var(--emerald-600); }
+        .bg-primary-dark { background: linear-gradient(160deg, var(--emerald-900) 0%, var(--emerald-800) 50%, var(--emerald-700) 100%); }
+        .text-primary    { color: var(--emerald-700); }
         .sidebar-scroll::-webkit-scrollbar { width: 4px; }
         .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
         .nav-item { transition: background 0.15s; border-left: 3px solid transparent; }
@@ -68,6 +68,10 @@
         
         <a href="{% url 'application_list' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'application_list' or 'application' in request.path %}active{% endif %}">
             <i data-lucide="folder-open" class="w-5 h-5"></i><span>Application List</span>
+        </a>
+
+        <a href="{% url 'manage_clients' %}" class="nav-item flex items-center gap-3 px-5 py-3 text-sm {% if request.resolver_match.url_name == 'manage_clients' or request.resolver_match.url_name == 'client_detail' %}active{% endif %}">
+            <i data-lucide="contact-round" class="w-5 h-5"></i><span>Clients</span>
         </a>
 
         {% if user.is_superuser %}

@@ -112,6 +112,23 @@ class PublicLinkTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(f"/f/{self.link_a.token}/", response["Location"])
 
+    def test_apply_and_track_slug_pages_require_active_company(self):
+        response = self.client.get(f"/apply/{self.company_a.slug}/", follow=False)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/f/", response["Location"])
+        self.assertEqual(self.client.get(f"/apply/{self.company_a.slug}/track/").status_code, 200)
+
+        self.company_a.status = "suspended"
+        self.company_a.save()
+        self.assertEqual(self.client.get(f"/apply/{self.company_a.slug}/").status_code, 404)
+        self.assertEqual(self.client.get(f"/apply/{self.company_a.slug}/track/").status_code, 404)
+
+    def test_homepage_links_to_an_active_company(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'/apply/{self.company_a.slug}/')
+        self.assertContains(response, f'/apply/{self.company_a.slug}/track/')
+
     # ---------- Management ----------
 
     def test_staff_can_view_own_links_only(self):
