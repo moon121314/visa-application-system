@@ -1,8 +1,6 @@
 # Visa Application Management System
 
-A multi-tenant Django application for visa agencies to collect applications and documents, track application progress, manage requirements, and provide secure public application links.
-
-## Local setup on Windows PowerShell
+Multi-tenant Django application for visa applications with an agency admin panel.
 
 Run these commands from the repository root.
 
