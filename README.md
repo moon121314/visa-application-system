@@ -1,450 +1,213 @@
 # Visa Application Management System
 
-Multi-tenant Django application for visa applications with an agency admin panel.
+A multi-tenant Django application for visa agencies to collect applications and documents, track application progress, manage requirements, and provide secure public application links.
 
-## Windows PowerShell setup
+## Local setup on Windows PowerShell
 
-Run these commands from the repository root:
+Run these commands from the repository root.
+
+### 1. Create and activate the virtual environment
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation for the current user:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+### 2. Install dependencies
+
+```powershell
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+```
+
+### 3. Configure the environment
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Review `.env` before starting. `DJANGO_DEBUG=1` enables local HTTP development;
-accepted true values are `true`, `1`, `yes`, and `on`. Process environment
-variables take precedence over values loaded from `.env`. Use a strong, private
-`DJANGO_SECRET_KEY` and set `DJANGO_DEBUG=0` in production.
+For local development, use a private key and settings similar to:
 
-Initialize the existing SQLite database and cache table:
+```dotenv
+DJANGO_SECRET_KEY=replace-this-with-a-long-random-local-key
+DJANGO_DEBUG=1
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+MAX_UPLOAD_SIZE_MB=5
+IGL_API_KEY=
+IGL_SENDER_ID=
+```
+
+`DJANGO_DEBUG` accepts `true`, `1`, `yes`, and `on` as true values. Process environment variables take precedence over `.env` values. Never commit `.env`, real secret keys, passwords, SMS credentials, or uploaded files.
+
+### 4. Apply migrations and create the cache table
+
+The project uses SQLite locally and Django's `DatabaseCache` backend.
 
 ```powershell
 python manage.py migrate
 python manage.py createcachetable
-python manage.py init_local --optional
-python manage.py createsuperuser
-python manage.py runserver
 ```
 
-`init_local` is idempotent: it creates the default agency, reference data, and
-its default public link without deleting existing records. The application uses Django's SQLite database at `db.sqlite3` and Django's
-`DatabaseCache` backend with the `django_cache_table` table. Do not delete or
-reset the database as part of normal setup.
+Do not delete, reset, or recreate `db.sqlite3` when preserving existing local data.
 
-### OCR prerequisites on Windows
+### 5. Initialize safe local data
 
-The Python packages `Pillow`, `pytesseract`, and `pdf2image` are installed by
-`requirements.txt`. OCR also requires these external programs:
+This command is idempotent. It creates or updates local reference data, the default agency, and its public link without deleting existing records.
 
-- Install Tesseract OCR and ensure it is available at the path configured in
-  `visa_app/ocr.py` (`C:\Program Files\Tesseract-OCR\tesseract.exe`), or update
-  that path for the local installation.
-- Install the Windows build of Poppler and ensure the `POPPLER_PATH` in
-  `visa_app/ocr.py` points to its `Library\bin` directory.
+```powershell
+python manage.py init_local --optional
+```
 
-OCR business logic is unchanged by the development configuration fixes.
-A Django-powered visa application platform designed to simplify visa application processing, document collection, applicant tracking, and agency administration.
-
-The system provides a public application interface, agency management tools, configurable document checklists, application tracking, passport OCR assistance, OTP verification, and shareable application links.
-
----
-
-## Overview
-
-- Public form: `/apply/default-agency/`
-- Track application: `/apply/default-agency/track/`
-- Admin login: `/admin-panel/login/`
-- Dashboard: `/admin-panel/dashboard/`
-- Django admin: `/admin/`
-
-Keep `.env`, `.venv`, the SQLite database, and uploaded media out of version
-control. Never commit secret keys, passwords, or SMS API credentials.
-The Visa Application Management System is designed to help visa agencies manage their application workflow through a centralized web application.
-
-Applicants can submit visa applications and supporting documents, while authorized staff can manage applications, agencies, staff accounts, document requirements, and application workflows from an administrative dashboard.
-
-## Features
-
-### Applicant Portal
-
-- Online visa application forms
-- Dynamic visa types and document requirements
-- Passport information entry and OCR-assisted data extraction
-- Applicant document uploads
-- OTP verification workflow
-- Application confirmation
-- Application tracking
-
-### Administration
-
-- Administrative dashboard
-- Application management and status tracking
-- Application detail views
-- Printable application records
-- Document download functionality
-- Applicant and client management
-- Company and agency management
-- Staff management
-- Company activation, suspension, and archiving workflows
-
-### Document Management
-
-- Configurable document checklists
-- Country-specific requirements
-- Agency-specific requirements
-- Global document requirements
-- Applicant profile-based requirements
-- Document visibility and requirement management
-
-### Public Application Links
-
-- Shareable application links
-- QR code generation
-- Public application link management
-- Application tracking through public links
-- Link preview functionality
-
-### Additional Features
-
-- Bengali language support
-- Frontend customization
-- OCR-assisted passport processing
-- Responsive user interfaces
-- Django administrative interface
-
----
-
-## Technology Stack
-
-| Technology | Purpose |
-| --- | --- |
-| Python | Backend programming |
-| Django 5.2 | Web framework |
-| SQLite | Local development database |
-| HTML, CSS, JavaScript | Frontend |
-| Pillow | Image processing |
-| Tesseract OCR | Optical character recognition |
-| pytesseract | Python OCR integration |
-| Poppler | PDF processing support |
-| pdf2image | PDF-to-image conversion |
-| Requests | HTTP requests |
-| django-ratelimit | Request rate-limiting integration |
-| WhiteNoise | Static file serving |
-| Gunicorn | WSGI application server |
-| dj-database-url | Database URL configuration |
-| qrcode | QR code generation |
-| python-dotenv | Environment configuration |
-
----
-
-## Project Structure
+The default local URLs are:
 
 ```text
-visa-application-system/
-├── config/                     # Django project configuration
-├── visa_app/                    # Main application
-│   ├── management/
-│   │   └── commands/             # Custom management commands
-│   ├── migrations/               # Database migrations
-│   ├── tests/                    # Application tests
-│   ├── models.py
-│   ├── views.py
-│   ├── forms.py
-│   ├── urls.py
-│   └── ocr.py
-├── templates/
-│   ├── visa_app/                 # Applicant-facing pages
-│   └── admin_panel/               # Administration interface
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-├── scripts/                        # Development and maintenance utilities
-├── locale/                         # Translation files
-├── docs/                            # Documentation
-├── media/                            # Uploaded files (local)
-├── manage.py
-├── requirements.txt
-├── .env.example
-└── README.md
+http://127.0.0.1:8001/apply/default-agency/
+http://127.0.0.1:8001/apply/default-agency/track/
 ```
 
----
-
-## Getting Started
-
-### Prerequisites
-
-Install the following before running the project:
-
-- Python
-- pip
-- Git
-- Tesseract OCR
-- Poppler
-
-OCR functionality requires Tesseract and Poppler to be installed and available to the operating system.
-
----
-
-## Installation
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/moon121314/visa-application-system.git
-cd visa-application-system
-```
-
-### 2. Create a virtual environment
-
-#### Windows (PowerShell)
+### 6. Create an administrator and start the server
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-```
-
-#### Linux / macOS
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-### 3. Install Python dependencies
-
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-
-Create a local `.env` file using the example configuration.
-
-#### Windows Environment Setup
-
-```powershell
-Copy-Item .env.example .env
-```
-
-#### Linux / macOS Environment Setup
-
-```bash
-cp .env.example .env
-```
-
-Review the `.env` file and adjust the configuration for your environment.
-
-### 5. Initialize the database
-
-```bash
-python manage.py migrate
-```
-
-### 6. Create an administrator account
-
-```bash
 python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8001
 ```
 
-### 7. Run the development server
+Open:
 
-```bash
-python manage.py runserver
+- Homepage: http://127.0.0.1:8001/
+- Staff login: http://127.0.0.1:8001/admin-panel/login/
+- Staff dashboard: http://127.0.0.1:8001/admin-panel/dashboard/
+- Django Admin: http://127.0.0.1:8001/admin/
+
+## Main features
+
+- Public visa application form with agency isolation.
+- Meaningful agency URLs and secure token-based public links.
+- Application tracking and status history.
+- Applicant document uploads with extension, size, and magic-byte validation.
+- Configurable global and agency document requirements.
+- Agency, staff, client, and application management.
+- QR codes and public-link previews.
+- OTP verification through the configured SMS provider.
+- Passport OCR assistance for supported images and PDFs.
+- English and Bangla language switching.
+- Responsive public and admin interfaces.
+
+## OCR requirements for Windows
+
+The Python packages `Pillow`, `pytesseract`, and `pdf2image` are installed from `requirements.txt`. OCR also requires two external programs:
+
+1. Install Tesseract OCR: https://github.com/tesseract-ocr/tesseract
+2. Install the Windows build of Poppler: https://github.com/oschwartz10612/poppler-windows
+
+The current OCR module uses Windows paths configured in `visa_app/ocr.py`:
+
+```text
+C:\Program Files\Tesseract-OCR\tesseract.exe
+<Poppler installation>\Library\bin
 ```
 
-Open the application in your browser:
+Update those paths for your machine before testing OCR. OCR is not available until both external dependencies are installed.
 
-<http://127.0.0.1:8000/>
+## Routes
 
----
+### Public routes
 
-## Environment Configuration
-
-The application uses environment variables for configuration.
-
-Example `.env`:
-
-```dotenv
-DJANGO_SECRET_KEY=replace-me-with-a-long-random-string
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
-MAX_UPLOAD_SIZE_MB=5
-```
-
-| Variable | Description |
-| --- | --- |
-| `DJANGO_SECRET_KEY` | Django application secret key |
-| `DJANGO_DEBUG` | Enables or disables debug mode |
-| `DJANGO_ALLOWED_HOSTS` | Allowed hostnames |
-| `MAX_UPLOAD_SIZE_MB` | Upload size limit in megabytes |
-
-Use environment-specific configuration for development, testing, and deployment.
-
----
-
-## OCR Requirements
-
-Passport OCR processing requires external system dependencies in addition to Python packages.
-
-### Tesseract OCR
-
-Install Tesseract OCR and ensure the executable is accessible from your system PATH.
-
-### Poppler
-
-Install Poppler utilities required for PDF processing and ensure they are accessible to the application.
-
-The Python packages `pytesseract`, `Pillow`, and `pdf2image` provide integration with these tools.
-
----
-
-## Application Routes
-
-### Public Pages
-
-| Route | Description |
+| Route | Purpose |
 | --- | --- |
 | `/` | Welcome page |
-| `/apply/<company_slug>/` | Visa application form |
-| `/apply/<company_slug>/track/` | Application tracking |
-| `/f/<token>/` | Application through a public link |
-| `/f/<token>/track/` | Tracking through a public link |
+| `/apply/<company_slug>/` | Agency application form |
+| `/apply/<company_slug>/track/` | Agency application tracking |
+| `/f/<token>/` | Token-based application form |
+| `/f/<token>/track/` | Token-based tracking |
+| `/lang/en/` | Switch to English |
+| `/lang/bn/` | Switch to Bangla |
 
-### Administrative Routes
+### Staff routes
 
-| Route | Description |
+| Route | Purpose |
 | --- | --- |
 | `/admin-panel/login/` | Staff login |
-| `/admin-panel/dashboard/` | Administrative dashboard |
+| `/admin-panel/dashboard/` | Agency dashboard |
 | `/admin-panel/applications/` | Application management |
-| `/admin-panel/companies/` | Company management |
+| `/admin-panel/clients/` | Client directory |
+| `/admin-panel/companies/` | Root-admin company management |
 | `/admin-panel/staff/` | Staff management |
-| `/admin-panel/public-links/` | Public link management |
+| `/admin-panel/public-links/` | Public-link management |
 | `/admin-panel/checklist/` | Document checklist management |
-| `/admin-panel/frontend-settings/` | Frontend customization |
-| `/admin/` | Django admin |
+| `/admin-panel/frontend-settings/` | Applicant-facing settings |
+| `/admin-panel/django-admin/` | Embedded Django Admin workspace |
+| `/admin/` | Built-in Django Admin |
 
----
+## Useful management commands
 
-## Management Commands
-
-The application provides custom Django management commands.
-
-| Command | Purpose |
-| --- | --- |
-| `ensure_company_links` | Ensure company-related links are available |
-| `seed_all` | Initialize application data using the project seed workflow |
-| `seed_demo` | Initialize demonstration data |
-| `seed_global_checklists` | Populate global document checklist data |
-| `seed_requirements` | Populate document requirements |
-
-To view available commands:
-
-```bash
+```powershell
 python manage.py help
-```
-
-To inspect the options of a specific command:
-
-```bash
-python manage.py help seed_all
-```
-
-Review seed command options before running them, particularly options that reset or overwrite existing data.
-
----
-
-## Testing
-
-Run the Django test suite:
-
-```bash
-python manage.py test
-```
-
-Run Django's system checks:
-
-```bash
-python manage.py check
-```
-
-The test suite includes coverage for:
-
-- Application models
-- Application views
-- Public links
-- Tenant isolation
-
----
-
-## Translation
-
-The project includes Bengali translation support.
-
-Extract translatable messages:
-
-```bash
-python manage.py makemessages -l bn
-```
-
-Compile translations:
-
-```bash
-python manage.py compilemessages
-```
-
----
-
-## Development Utilities
-
-Additional development utilities are available inside `scripts/`.
-
-These scripts support diagnostic checks, document requirement maintenance, and optional browser testing.
-
-Review individual scripts before executing them.
-
----
-
-## Database
-
-The local development environment uses SQLite.
-
-Apply migrations:
-
-```bash
-python manage.py migrate
-```
-
-Check migration status:
-
-```bash
+python manage.py init_local --optional
+python manage.py ensure_company_links
+python manage.py seed_global_checklists
 python manage.py showmigrations
 ```
 
-Back up your database before performing database maintenance or running commands that modify existing data.
+Review seed-command options before using any command that may modify existing data.
 
----
+## Translations
 
-## Contributing
+The project includes Bengali translations. On a machine with GNU gettext installed:
 
-Contributions, improvements, bug reports, and feature suggestions are welcome.
+```powershell
+python manage.py makemessages -l bn
+python manage.py compilemessages
+```
 
-For changes:
+Compiled `.mo` files are generated locally and are intentionally excluded from Git. Run `compilemessages` after changing translation files and before deployment.
 
-1. Create a branch for your work.
-2. Keep changes focused.
-3. Test your changes.
-4. Review the resulting diff.
-5. Submit a pull request.
+## Validation
 
----
+Run the standard checks from the activated virtual environment:
+
+```powershell
+python -m pip check
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py showmigrations
+python manage.py test
+```
+
+The test suite covers models, views, public links, local setup, settings, and tenant-isolation behavior. External SMS, Tesseract, and Poppler functionality requires its credentials or system dependencies and should be reported as blocked when unavailable rather than bypassed.
+
+## Project structure
+
+```text
+config/                 Django project configuration
+visa_app/               Application code, models, views, forms, OCR, tests
+visa_app/migrations/    Database migrations
+visa_app/management/    Custom management commands
+templates/              Public, staff, and Django Admin templates
+static/                 CSS, JavaScript, images, and favicon
+locale/                 Translation catalogs
+scripts/                Development and diagnostic utilities
+docs/                   Project documentation
+manage.py               Django command-line entry point
+requirements.txt        Python dependencies
+.env.example            Safe environment-variable template
+```
+
+## Security notes
+
+- Use a long random `DJANGO_SECRET_KEY` outside local development.
+- Set `DJANGO_DEBUG=0` in production.
+- Set production `DJANGO_ALLOWED_HOSTS` explicitly.
+- Never expose `.env`, `db.sqlite3`, `media/`, API keys, OTPs, or passwords in Git.
+- Keep uploaded documents behind authenticated, tenant-scoped download views.
+- Use HTTPS for production, including the SMS provider integration.
 
 ## License
 
-No license has been specified yet. All rights reserved by default until a license is added to this repository.
+No license has been specified. Until a license is added, all rights are reserved.
