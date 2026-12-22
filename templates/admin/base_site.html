@@ -1,0 +1,168 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Visa Consultancy Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    :root {
+        --admin-green: #12372d;
+        --admin-green-light: #28654d;
+        --admin-red: #813c45;
+        --admin-paper: #f8f9f7;
+        --admin-border: #e1e6e1;
+    }
+
+    body {
+        background: var(--admin-paper);
+        color: #29352e;
+    }
+
+    #header {
+        background: linear-gradient(135deg, #12372d 0%, #164333 58%, #28654d 100%);
+        color: #fff;
+        padding: 18px 32px;
+    }
+
+    #branding h1,
+    #branding h1 a:link,
+    #branding h1 a:visited {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: .01em;
+    }
+
+    #user-tools {
+        color: rgba(255,255,255,.78);
+        font-size: 12px;
+    }
+
+    #user-tools a:link,
+    #user-tools a:visited {
+        color: #fff;
+    }
+
+    div.breadcrumbs {
+        background: #fff;
+        border-bottom: 1px solid var(--admin-border);
+        color: #56625b;
+        padding: 12px 32px;
+    }
+
+    div.breadcrumbs a {
+        color: var(--admin-green-light);
+    }
+
+    #content {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 32px;
+    }
+
+    #content-main {
+        width: 100%;
+    }
+
+    .dashboard #content-main,
+    .dashboard #content-related {
+        float: none;
+        width: 100%;
+        margin: 0 0 24px;
+    }
+
+    .module,
+    .inline-group,
+    fieldset.module {
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        box-shadow: 0 6px 20px rgba(18,55,45,.05);
+        overflow: hidden;
+    }
+
+    .module h2,
+    .module caption,
+    .inline-group h2 {
+        background: var(--admin-green);
+        color: #fff;
+        font-size: 13px;
+        letter-spacing: .03em;
+        padding: 12px 16px;
+    }
+
+    .module table {
+        width: 100%;
+    }
+
+    #content a:link,
+    #content a:visited {
+        color: var(--admin-green-light);
+    }
+
+    #content a:hover {
+        color: var(--admin-red);
+    }
+
+    input[type="submit"],
+    .submit-row input,
+    .button,
+    input[type="button"],
+    input[type="submit"].default {
+        background: var(--admin-green-light);
+        border-radius: 5px;
+        border: 0;
+        color: #fff;
+        font-weight: 600;
+        padding: 10px 16px;
+    }
+
+    input[type="submit"]:hover,
+    .submit-row input:hover,
+    .button:hover {
+        background: var(--admin-green);
+    }
+
+    .object-tools a:link,
+    .object-tools a:visited {
+        background: var(--admin-red);
+        color: #fff !important;
+        border-radius: 5px;
+    }
+
+    .object-tools a:hover {
+        background: #6c3039;
+        color: #fff !important;
+    }
+
+    #content a.deletelink,
+    #content a.deletelink:visited {
+        background: var(--admin-red);
+        color: #fff;
+    }
+
+    #content a.deletelink:hover {
+        background: #6c3039;
+        color: #fff;
+    }
+
+    @media (max-width: 700px) {
+        #header,
+        #content {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        div.breadcrumbs {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name"><a href="{% url 'admin:index' %}">Visa Consultancy Admin</a></h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

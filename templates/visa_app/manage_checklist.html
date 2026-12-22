@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -5,62 +6,634 @@
 {% block page_title %}Checklist Manager{% endblock %}
 
 {% block content %}
-<div class="mb-6 flex justify-between items-center">
-    <div>
-        <h2 class="text-xl font-bold text-slate-800">Document Requirements</h2>
-        <p class="text-sm text-slate-500 mt-1">Manage the documents required for each country and profile.</p>
+
+<style>
+    .checklist-page {
+        color: #26332c;
+        padding-bottom: 30px;
+    }
+
+    .checklist-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .checklist-eyebrow {
+        margin-bottom: 6px;
+        color: #873d48;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .checklist-title {
+        margin: 0;
+        color: #173d32;
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+    .checklist-description {
+        margin-top: 6px;
+        color: #778078;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .checklist-add-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 41px;
+        padding: 10px 17px;
+        border: 1px solid #173d32;
+        background: #173d32;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background 0.2s ease;
+    }
+
+    .checklist-add-button:hover {
+        background: #102c25;
+        color: #ffffff;
+    }
+
+    .checklist-table-panel {
+        overflow: hidden;
+        border: 1px solid #e0e6e0;
+        background: #ffffff;
+        box-shadow: 0 4px 18px rgba(23, 61, 50, 0.04);
+    }
+
+    .checklist-table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 17px 20px;
+        border-bottom: 1px solid #e5eae5;
+    }
+
+    .checklist-table-heading {
+        margin: 0;
+        color: #173d32;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .checklist-table-subheading {
+        margin-top: 4px;
+        color: #89918b;
+        font-size: 10px;
+    }
+
+    .checklist-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .checklist-table {
+        width: 100%;
+        min-width: 950px;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    .checklist-table thead {
+        background: #f4f6f3;
+    }
+
+    .checklist-table th {
+        padding: 14px 15px;
+        border-bottom: 1px solid #e0e6e0;
+        color: #68736c;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.7px;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .checklist-table td {
+        padding: 15px;
+        border-bottom: 1px solid #edf0ed;
+        vertical-align: middle;
+    }
+
+    .checklist-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .checklist-table tbody tr:hover {
+        background: #f8faf7;
+    }
+
+    .checklist-country {
+        color: #173d32;
+        font-weight: 800;
+    }
+
+    .checklist-document-title {
+        color: #29362e;
+        font-weight: 700;
+    }
+
+    .checklist-secondary {
+        color: #68736c;
+    }
+
+    .checklist-muted {
+        color: #a0a8a1;
+        font-size: 11px;
+        font-style: italic;
+    }
+
+    .checklist-badge {
+        display: inline-block;
+        padding: 5px 9px;
+        border: 1px solid transparent;
+        font-size: 9px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .badge-mandatory {
+        border-color: #ead4d8;
+        background: #f7edef;
+        color: #873d48;
+    }
+
+    .badge-conditional {
+        border-color: #eadbc4;
+        background: #faf4e9;
+        color: #946a2c;
+    }
+
+    .badge-not-applicable {
+        border-color: #dce1dc;
+        background: #f0f2ef;
+        color: #68736c;
+    }
+
+    .badge-optional {
+        border-color: #d5dfd9;
+        background: #edf2ef;
+        color: #526c60;
+    }
+
+    .badge-agency {
+        border-color: #cbdad0;
+        background: #edf3ef;
+        color: #28734c;
+    }
+
+    .badge-shared {
+        border-color: #dce1dc;
+        background: #f3f4f1;
+        color: #68736c;
+    }
+
+    .checklist-profile-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        max-width: 220px;
+    }
+
+    .checklist-profile {
+        display: inline-block;
+        padding: 4px 7px;
+        border: 1px solid #d5dfd9;
+        background: #f1f5f2;
+        color: #526c60;
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .checklist-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 13px;
+        white-space: nowrap;
+    }
+
+    .checklist-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .checklist-edit {
+        color: #173d32;
+    }
+
+    .checklist-edit:hover {
+        color: #28734c;
+        text-decoration: underline;
+    }
+
+    .checklist-delete {
+        color: #873d48;
+    }
+
+    .checklist-delete:hover {
+        color: #632d36;
+        text-decoration: underline;
+    }
+
+    .checklist-readonly {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #89918b;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .checklist-empty {
+        padding: 55px 20px !important;
+        color: #778078;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .checklist-empty strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #173d32;
+        font-size: 14px;
+    }
+
+    /* Pagination */
+
+    .checklist-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px 20px;
+        border-top: 1px solid #e5eae5;
+        background: #ffffff;
+    }
+
+    .pagination-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 8px 13px;
+        border: 1px solid #d8dfd9;
+        background: #ffffff;
+        color: #526057;
+        font-size: 10px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .pagination-link:hover {
+        border-color: #173d32;
+        background: #edf2ef;
+        color: #173d32;
+    }
+
+    .pagination-disabled {
+        color: #a0a8a1;
+        cursor: not-allowed;
+    }
+
+    .pagination-info {
+        color: #778078;
+        font-size: 11px;
+    }
+
+    .pagination-info strong {
+        color: #173d32;
+    }
+
+    @media (max-width: 650px) {
+        .checklist-title {
+            font-size: 20px;
+        }
+
+        .checklist-add-button {
+            width: 100%;
+        }
+
+        .checklist-header {
+            flex-direction: column;
+        }
+
+        .checklist-table-header {
+            padding: 15px;
+        }
+
+        .checklist-pagination {
+            padding: 14px;
+        }
+    }
+</style>
+
+<div class="checklist-page">
+
+    <!-- PAGE HEADER -->
+    <div class="checklist-header">
+
+        <div>
+            <div class="checklist-eyebrow">
+                Document Management
+            </div>
+
+            <h2 class="checklist-title">
+                Document Requirements
+            </h2>
+
+            <p class="checklist-description">
+                Manage the documents required for each country and applicant profile.
+            </p>
+        </div>
+
+        <a
+            href="{% url 'add_requirement' %}"
+            class="checklist-add-button"
+        >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Add Requirement
+        </a>
+
     </div>
-    <a href="{% url 'add_requirement' %}" class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-lg font-medium transition-colors shadow-sm flex items-center gap-2">
-        <i data-lucide="plus" class="w-4 h-4"></i> Add Requirement
-    </a>
+
+    <!-- REQUIREMENTS TABLE -->
+    <section class="checklist-table-panel">
+
+        <div class="checklist-table-header">
+            <div>
+                <h3 class="checklist-table-heading">
+                    Requirement Directory
+                </h3>
+
+                <p class="checklist-table-subheading">
+                    Review document rules, applicability, and ownership.
+                </p>
+            </div>
+        </div>
+
+        <div class="checklist-table-wrapper">
+
+            <table class="checklist-table">
+
+                <thead>
+                    <tr>
+                        <th>Country</th>
+                        <th>Visa Type</th>
+                        <th>Document Title</th>
+                        <th>Requirement</th>
+                        <th>Profiles</th>
+                        <th>Ownership</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for req in requirements %}
+
+                        <tr>
+
+                            <td>
+                                <span class="checklist-country">
+                                    {{ req.country.name }}
+                                </span>
+                            </td>
+
+                            <td class="checklist-secondary">
+                                {% if req.visa_type %}
+                                    {{ req.visa_type.name }}
+                                {% else %}
+                                    <span class="checklist-muted">
+                                        All visa types
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="checklist-document-title">
+                                    {{ req.title }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                {% if req.requirement_type == "mandatory" %}
+
+                                    <span class="checklist-badge badge-mandatory">
+                                        Mandatory
+                                    </span>
+
+                                {% elif req.requirement_type == "conditional" %}
+
+                                    <span class="checklist-badge badge-conditional">
+                                        Conditional
+                                    </span>
+
+                                {% elif req.requirement_type == "not_applicable" %}
+
+                                    <span class="checklist-badge badge-not-applicable">
+                                        Not applicable
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="checklist-badge badge-optional">
+                                        Optional
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="checklist-profile-list">
+
+                                    {% for profile in req.required_for_profiles.all %}
+
+                                        <span class="checklist-profile">
+                                            {{ profile.name }}
+                                        </span>
+
+                                    {% empty %}
+
+                                        <span class="checklist-muted">
+                                            All Profiles
+                                        </span>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                {% if req.company_id %}
+
+                                    <span class="checklist-badge badge-agency">
+                                        Agency
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="checklist-badge badge-shared">
+                                        Shared
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="checklist-actions">
+
+                                    {% if is_root_admin or req.company_id %}
+
+                                        <a
+                                            href="{% url 'edit_requirement' req.pk %}"
+                                            class="checklist-action checklist-edit"
+                                        >
+                                            <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                                            Edit
+                                        </a>
+
+                                        {% if perms.visa_app.delete_documentrequirement or is_root_admin %}
+
+                                            <a
+                                                href="{% url 'confirm_delete_requirement' req.pk %}"
+                                                class="checklist-action checklist-delete"
+                                            >
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                                Delete
+                                            </a>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <span class="checklist-readonly">
+                                            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                                            Read only
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7" class="checklist-empty">
+
+                                <strong>
+                                    No requirements created yet
+                                </strong>
+
+                                Document requirements will appear here once they are added.
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+        {% if requirements.has_other_pages %}
+
+            <div class="checklist-pagination">
+
+                <div>
+
+                    {% if requirements.has_previous %}
+
+                        <a
+                            href="?page={{ requirements.previous_page_number }}"
+                            class="pagination-link"
+                        >
+                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                            Previous
+                        </a>
+
+                    {% else %}
+
+                        <span class="pagination-link pagination-disabled">
+                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                            Previous
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <span class="pagination-info">
+                    Page
+                    <strong>{{ requirements.number }}</strong>
+                    of
+                    <strong>{{ requirements.paginator.num_pages }}</strong>
+                </span>
+
+                <div>
+
+                    {% if requirements.has_next %}
+
+                        <a
+                            href="?page={{ requirements.next_page_number }}"
+                            class="pagination-link"
+                        >
+                            Next
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </a>
+
+                    {% else %}
+
+                        <span class="pagination-link pagination-disabled">
+                            Next
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
 </div>
 
-<div class="bg-white shadow-sm border border-slate-200 rounded-xl overflow-hidden">
-    <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
-            <thead class="bg-slate-50 text-left text-xs uppercase text-slate-600 border-b border-slate-200">
-                <tr>
-                    <th class="px-5 py-4">Country</th>
-                    <th class="px-5 py-4">Visa Type</th>
-                    <th class="px-5 py-4">Document Title</th>
-                    <th class="px-5 py-4">Requirement</th>
-                    <th class="px-5 py-4">Profiles</th>
-                    <th class="px-5 py-4 text-right">Action</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                {% for req in requirements %}
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="px-5 py-4 font-semibold text-slate-800">{{ req.country.name }}</td>
-                        <td class="px-5 py-4 text-slate-600">{{ req.visa_type.name }}</td>
-                        <td class="px-5 py-4 font-medium text-slate-800">{{ req.title }}</td>
-                        <td class="px-5 py-4">
-                            {% if req.requirement_type == "mandatory" %}
-                                <span class="px-2.5 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">Mandatory</span>
-                            {% elif req.requirement_type == "conditional" %}
-                                <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold">Conditional</span>
-                            {% else %}
-                                <span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">Optional</span>
-                            {% endif %}
-                        </td>
-                        <td class="px-5 py-4 text-xs">
-                            {% for profile in req.required_for_profiles.all %}
-                                <span class="inline-block bg-emerald-50 text-emerald-700 px-2 py-1 rounded-md mb-1 font-medium">{{ profile.name }}</span>
-                            {% empty %}
-                                <span class="text-slate-400 italic">All Profiles</span>
-                            {% endfor %}
-                        </td>
-                        <td class="px-5 py-4 text-right">
-                            <a href="{% url 'edit_requirement' req.pk %}" class="inline-flex items-center gap-1 text-primary hover:text-primary-dark font-bold text-xs hover:underline">
-                                Edit <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr><td colspan="6" class="text-center py-12 text-slate-500">No requirements created yet.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
 {% endblock %}

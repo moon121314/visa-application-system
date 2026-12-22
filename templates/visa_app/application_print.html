@@ -1,245 +1,623 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ application.application_number }} - Visa Application</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173d32">
 
-<style>
-    @page { size: A4; margin: 14mm; }
-    * { box-sizing: border-box; }
+    <title>{{ application.application_number }} - Visa Application</title>
 
-    body {
-        font-family: Arial, Helvetica, sans-serif;
-        color: #1e293b;
-        font-size: 10pt;
-        line-height: 1.5;
-        margin: 0 auto;
-        padding: 20px;
-        max-width: 900px;
-        background: #fff;
-    }
-
-    .toolbar {
-        display: flex; justify-content: space-between; gap: 10px;
-        background: #172554; padding: 12px 16px;
-        margin: -20px -20px 25px;
-    }
-    .toolbar a, .toolbar button {
-        border: 0; border-radius: 5px; padding: 9px 15px;
-        font-size: 12px; font-weight: 600;
-        text-decoration: none; cursor: pointer;
-    }
-    .toolbar a { background: white; color: #172554; }
-    .toolbar button { background: #16a34a; color: white; }
-
-    .print-header {
-        display: flex; justify-content: space-between; gap: 20px;
-        border-bottom: 3px solid #1e3a8a;
-        padding-bottom: 16px; margin-bottom: 22px;
-    }
-    .print-header h1 { color: #1e3a8a; font-size: 22pt; margin: 0; }
-    .subtitle { color: #64748b; margin-top: 4px; }
-    .meta-box { text-align: right; font-size: 9pt; line-height: 1.8; }
-    .meta-box strong { color: #1e3a8a; }
-
-    .section { margin-bottom: 22px; page-break-inside: auto; }
-    .section h2 {
-        font-size: 11pt; color: #1e3a8a; background: #eff6ff;
-        padding: 8px 11px; margin: 0 0 12px;
-        border-left: 4px solid #1e3a8a;
-        page-break-after: avoid;
-    }
-
-    .data-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px 20px;
-    }
-    .data-row {
-        display: flex; flex-direction: column;
-        border-bottom: 1px solid #e2e8f0;
-        padding-bottom: 7px;
-        min-width: 0; break-inside: avoid;
-    }
-    .data-label {
-        color: #64748b; font-size: 8pt;
-        font-weight: 700; margin-bottom: 3px;
-    }
-    .data-value {
-        color: #0f172a; font-size: 10pt; font-weight: 500;
-        white-space: pre-wrap; overflow-wrap: anywhere;
-    }
-
-    .doc-table {
-        width: 100%; border-collapse: collapse;
-        font-size: 9pt; margin-top: 10px;
-    }
-    .doc-table th, .doc-table td {
-        border: 1px solid #cbd5e1; padding: 8px;
-        text-align: left; vertical-align: top;
-        overflow-wrap: anywhere;
-    }
-    .doc-table th { background: #f1f5f9; color: #334155; font-size: 8pt; }
-
-    .document-file { display: block; margin-bottom: 4px; }
-    .verified { color: #15803d; font-weight: 700; }
-    .pending { color: #b45309; font-weight: 700; }
-
-    .signature-area {
-        display: flex; justify-content: space-between; gap: 40px;
-        margin-top: 55px; page-break-inside: avoid;
-    }
-    .signature-box {
-        width: 45%; text-align: center;
-        border-top: 1px solid #0f172a; padding-top: 9px;
-        font-size: 9pt; color: #475569;
-    }
-
-    .print-footer {
-        margin-top: 35px; padding-top: 10px;
-        border-top: 1px solid #e2e8f0;
-        text-align: center; color: #94a3b8; font-size: 8pt;
-    }
-
-    @media print {
-        body { padding: 0; max-width: 100%; }
-        .toolbar { display: none !important; }
-        .section h2, .doc-table th {
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
+    <style>
+        :root {
+            --forest: #173d32;
+            --forest-dark: #102c25;
+            --forest-soft: #eaf0ec;
+            --burgundy: #873d48;
+            --burgundy-soft: #f5ebed;
+            --ink: #252b28;
+            --muted: #737b75;
+            --line: #dce2dd;
+            --surface: #f7f8f5;
+            --white: #ffffff;
+            --success: #28734c;
+            --warning: #a36a27;
         }
-    }
 
-    @media screen and (max-width: 600px) {
-        .data-grid { grid-template-columns: 1fr; }
-        .print-header { flex-direction: column; }
-        .meta-box { text-align: left; }
-    }
-</style>
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            background: #eef0ed;
+        }
+
+        body {
+            max-width: 960px;
+            margin: 30px auto;
+            padding: 28px;
+            background: var(--white);
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10pt;
+            line-height: 1.55;
+            box-shadow: 0 8px 35px rgba(20, 40, 30, 0.08);
+        }
+
+        /* Toolbar */
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: -28px -28px 32px;
+            padding: 14px 28px;
+            background: var(--forest-dark);
+        }
+
+        .toolbar-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .toolbar a,
+        .toolbar button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+            padding: 8px 13px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .toolbar a {
+            color: var(--forest-dark);
+            background: #ffffff;
+        }
+
+        .toolbar a:hover {
+            background: var(--forest-soft);
+        }
+
+        .toolbar button {
+            color: #ffffff;
+            background: var(--burgundy);
+        }
+
+        .toolbar button:hover {
+            background: #71313b;
+        }
+
+        /* Document header */
+
+        .print-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            padding-bottom: 19px;
+            margin-bottom: 27px;
+            border-bottom: 3px solid var(--forest);
+            position: relative;
+        }
+
+        .print-header::after {
+            content: "";
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 85px;
+            height: 3px;
+            background: var(--burgundy);
+        }
+
+        .header-label {
+            margin-bottom: 7px;
+            color: var(--burgundy);
+            font-size: 8pt;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .print-header h1 {
+            margin: 0;
+            color: var(--forest);
+            font-size: 23pt;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 9pt;
+        }
+
+        .meta-box {
+            min-width: 205px;
+            padding: 12px 14px;
+            border-left: 3px solid var(--burgundy);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 8.5pt;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .meta-box strong {
+            color: var(--forest);
+        }
+
+        /* Application sections */
+
+        .section {
+            margin-bottom: 25px;
+            page-break-inside: auto;
+            break-inside: auto;
+        }
+
+        .section h2 {
+            margin: 0 0 13px;
+            padding: 9px 12px;
+            border-left: 4px solid var(--burgundy);
+            background: var(--forest-soft);
+            color: var(--forest);
+            font-size: 10.5pt;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            page-break-after: avoid;
+            break-after: avoid;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px 22px;
+        }
+
+        .data-row {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line);
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .data-label {
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 8pt;
+            font-weight: 700;
+        }
+
+        .data-value {
+            color: var(--ink);
+            font-size: 9.5pt;
+            font-weight: 500;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* Document checklist */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .doc-table {
+            width: 100%;
+            margin-top: 8px;
+            border-collapse: collapse;
+            font-size: 8.5pt;
+        }
+
+        .doc-table th,
+        .doc-table td {
+            padding: 9px 8px;
+            border: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .doc-table th {
+            background: var(--forest);
+            color: #ffffff;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .doc-table tbody tr:nth-child(even) {
+            background: var(--surface);
+        }
+
+        .doc-table td strong {
+            color: var(--forest);
+        }
+
+        .document-file {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .verified {
+            color: var(--success);
+            font-weight: 700;
+            font-size: 8pt;
+        }
+
+        .pending {
+            color: var(--warning);
+            font-weight: 700;
+            font-size: 8pt;
+        }
+
+        /* Signatures */
+
+        .signature-area {
+            display: flex;
+            justify-content: space-between;
+            gap: 45px;
+            margin-top: 65px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .signature-box {
+            width: 45%;
+            padding-top: 9px;
+            border-top: 1px solid var(--ink);
+            color: var(--muted);
+            font-size: 8.5pt;
+            text-align: center;
+        }
+
+        /* Footer */
+
+        .print-footer {
+            margin-top: 36px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 7.5pt;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .print-footer strong {
+            color: var(--forest);
+        }
+
+        /* Responsive */
+
+        @media screen and (max-width: 650px) {
+            body {
+                margin: 0;
+                padding: 18px;
+                box-shadow: none;
+            }
+
+            .toolbar {
+                margin: -18px -18px 25px;
+                padding: 13px 18px;
+                align-items: stretch;
+            }
+
+            .toolbar-links {
+                width: 100%;
+            }
+
+            .toolbar a,
+            .toolbar button {
+                flex: 1;
+                text-align: center;
+            }
+
+            .print-header {
+                flex-direction: column;
+                gap: 17px;
+            }
+
+            .meta-box {
+                width: 100%;
+            }
+
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-wrapper {
+                overflow-x: auto;
+            }
+
+            .doc-table {
+                min-width: 620px;
+            }
+
+            .signature-area {
+                gap: 25px;
+            }
+        }
+
+        /* Print */
+
+        @media print {
+            html,
+            body {
+                background: #ffffff !important;
+            }
+
+            body {
+                width: 100%;
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+                font-size: 9pt;
+            }
+
+            .toolbar {
+                display: none !important;
+            }
+
+            .section {
+                margin-bottom: 20px;
+            }
+
+            .section h2 {
+                color: var(--forest) !important;
+                background: var(--forest-soft) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .doc-table th {
+                color: #ffffff !important;
+                background: var(--forest) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .doc-table tbody tr:nth-child(even) {
+                background: var(--surface) !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .table-wrapper {
+                overflow: visible;
+            }
+
+            .doc-table {
+                min-width: 0;
+            }
+
+            .doc-table thead {
+                display: table-header-group;
+            }
+
+            .doc-table tr {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .print-header,
+            .meta-box,
+            .data-row {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .signature-area {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            a {
+                color: inherit;
+                text-decoration: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<!-- TOOLBAR (hidden when printing) -->
-<div class="toolbar">
-    <a href="{% url 'agency_dashboard' %}">&larr; Back to Dashboard</a>
-    <a href="{% url 'visa_application_detail' application.pk %}">&larr; Back to Application</a>
-    <button type="button" onclick="window.print()">Print / Save as PDF</button>
-</div>
+    <!-- TOOLBAR: hidden when printing -->
+    <div class="toolbar">
+        <div class="toolbar-links">
+            <a href="{% url 'agency_dashboard' %}">
+                &larr; Back to Dashboard
+            </a>
 
-<!-- HEADER -->
-<div class="print-header">
-    <div>
-        <h1>VISA APPLICATION</h1>
-        <div class="subtitle">Complete Client Application Information</div>
-    </div>
-    <div class="meta-box">
-        <div><strong>Reference:</strong> {{ application.application_number }}</div>
-        <div><strong>Submitted:</strong> {{ application.submitted_at|date:"d M Y, h:i A" }}</div>
-        <div><strong>Status:</strong> {{ application.get_status_display }}</div>
-    </div>
-</div>
-
-<!--
-    DYNAMIC SECTIONS — Only non-empty fields are included.
-    `sections` is produced by `_build_print_sections()` in views.py
-    which filters out NULL / blank / whitespace-only values and
-    drops entire sections that end up empty.
--->
-{% for section in sections %}
-<div class="section">
-    <h2>{{ section.title }}</h2>
-    <div class="data-grid">
-        {% for label, value in section.rows %}
-        <div class="data-row">
-            <span class="data-label">{{ label }}</span>
-            <span class="data-value">{{ value }}</span>
+            <a href="{% url 'visa_application_detail' application.pk %}">
+                &larr; Back to Application
+            </a>
         </div>
-        {% endfor %}
-    </div>
-</div>
-{% endfor %}
 
-<!-- CHINA ADDITIONAL INFORMATION (also filtered) -->
-{% if china_sections %}
-{% for section in china_sections %}
-<div class="section">
-    <h2>{{ section.title }}</h2>
-    <div class="data-grid">
-        {% for label, value in section.rows %}
-        <div class="data-row">
-            <span class="data-label">{{ label }}</span>
-            <span class="data-value">{{ value }}</span>
+        <button type="button" onclick="window.print()">
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <!-- DOCUMENT HEADER -->
+    <div class="print-header">
+        <div>
+            <div class="header-label">Application Record</div>
+            <h1>VISA APPLICATION</h1>
+            <div class="subtitle">
+                Complete Client Application Information
+            </div>
         </div>
-        {% endfor %}
-    </div>
-</div>
-{% endfor %}
-{% endif %}
 
-<!-- DOCUMENT CHECKLIST -->
-{% if snapshots %}
-<div class="section">
-    <h2>Document Checklist &amp; Uploaded Files</h2>
-    <table class="doc-table">
-        <thead>
-            <tr>
-                <th style="width: 35%;">Document</th>
-                <th style="width: 15%;">Requirement</th>
-                <th style="width: 15%;">Status</th>
-                <th style="width: 35%;">Uploaded Files</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for snap in snapshots %}
-            <tr>
-                <td>
-                    <strong>{{ snap.title }}</strong>
-                    {% if snap.description %}<div>{{ snap.description }}</div>{% endif %}
-                    {% if snap.conditional_instructions %}<div>{{ snap.conditional_instructions }}</div>{% endif %}
-                </td>
-                <td>
-                    {% if snap.is_conditional %}Conditional
-                    {% elif snap.is_required %}Mandatory
-                    {% else %}Optional{% endif %}
-                </td>
-                <td>{{ snap.get_status_display }}</td>
-                <td>
-                    {% for doc in snap.documents.all %}
-                    <span class="document-file">
-                        {{ doc.original_filename|default:doc.file.name }}
-                        {% if doc.is_verified %}
-                            <span class="verified">(Verified)</span>
-                        {% else %}
-                            <span class="pending">(Not Verified)</span>
-                        {% endif %}
-                    </span>
-                    {% empty %}
-                    &mdash;
+        <div class="meta-box">
+            <div>
+                <strong>Reference:</strong>
+                {{ application.application_number }}
+            </div>
+
+            <div>
+                <strong>Submitted:</strong>
+                {{ application.submitted_at|date:"d M Y, h:i A" }}
+            </div>
+
+            <div>
+                <strong>Status:</strong>
+                {{ application.get_status_display }}
+            </div>
+        </div>
+    </div>
+
+    <!-- DYNAMIC APPLICATION SECTIONS
+         Only non-empty fields are included.
+         Sections are produced by _build_print_sections() in views.py.
+    -->
+    {% for section in sections %}
+        <div class="section">
+            <h2>{{ section.title }}</h2>
+
+            <div class="data-grid">
+                {% for label, value in section.rows %}
+                    <div class="data-row">
+                        <span class="data-label">{{ label }}</span>
+                        <span class="data-value">{{ value }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+
+    <!-- CHINA ADDITIONAL INFORMATION -->
+    {% if china_sections %}
+        {% for section in china_sections %}
+            <div class="section">
+                <h2>{{ section.title }}</h2>
+
+                <div class="data-grid">
+                    {% for label, value in section.rows %}
+                        <div class="data-row">
+                            <span class="data-label">{{ label }}</span>
+                            <span class="data-value">{{ value }}</span>
+                        </div>
                     {% endfor %}
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
 
-<!-- SIGNATURES -->
-<div class="signature-area">
-    <div class="signature-box">Applicant Signature</div>
-    <div class="signature-box">Authorized Agency Officer</div>
-</div>
+    <!-- DOCUMENT CHECKLIST -->
+    {% if snapshots %}
+        <div class="section">
+            <h2>Document Checklist &amp; Uploaded Files</h2>
 
-<!-- FOOTER -->
-<div class="print-footer">
-    Generated on {% now "d M Y, h:i A" %}
-    <br>
-    Visa Application Management System
-    <br>
-    Reference: {{ application.application_number }}
-</div>
+            <div class="table-wrapper">
+                <table class="doc-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Document</th>
+                            <th style="width: 15%;">Requirement</th>
+                            <th style="width: 15%;">Status</th>
+                            <th style="width: 35%;">Uploaded Files</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for snap in snapshots %}
+                            <tr>
+                                <td>
+                                    <strong>{{ snap.title }}</strong>
+
+                                    {% if snap.description %}
+                                        <div>{{ snap.description }}</div>
+                                    {% endif %}
+
+                                    {% if snap.conditional_instructions %}
+                                        <div>{{ snap.conditional_instructions }}</div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if snap.is_conditional %}
+                                        Conditional
+                                    {% elif snap.is_required %}
+                                        Mandatory
+                                    {% else %}
+                                        Optional
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ snap.get_status_display }}
+                                </td>
+
+                                <td>
+                                    {% for doc in snap.documents.all %}
+                                        <span class="document-file">
+                                            {{ doc.original_filename|default:doc.file.name }}
+
+                                            {% if doc.is_verified %}
+                                                <span class="verified">
+                                                    (Verified)
+                                                </span>
+                                            {% else %}
+                                                <span class="pending">
+                                                    (Not Verified)
+                                                </span>
+                                            {% endif %}
+                                        </span>
+                                    {% empty %}
+                                        &mdash;
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- SIGNATURES -->
+    <div class="signature-area">
+        <div class="signature-box">
+            Applicant Signature
+        </div>
+
+        <div class="signature-box">
+            Authorized Agency Officer
+        </div>
+    </div>
+
+    <!-- DOCUMENT FOOTER -->
+    <div class="print-footer">
+        Generated on {% now "d M Y, h:i A" %}
+        <br>
+        <strong>Visa Application Management System</strong>
+        <br>
+        Reference: {{ application.application_number }}
+    </div>
 
 </body>
 </html>

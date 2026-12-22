@@ -1,66 +1,590 @@
+
 {% extends "base.html" %}
+{% load i18n %}
+
 {% block title %}Track Application{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto mt-10">
-    <div class="bg-white shadow rounded-lg p-8">
-        <h1 class="text-2xl font-semibold text-emerald-900 mb-2">Track Your Application</h1>
-        <p class="text-gray-600 mb-6 text-sm">Enter your reference number (e.g., VISA-2026-12345) to check your status.</p>
+<style>
+    .site-header,
+    .site-footer {
+        display: none !important;
+    }
 
-        <form method="post" class="flex gap-3 mb-6">
+    body:has(.track-shell) > main {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .track-shell {
+        min-height: 100vh;
+        background-image:
+            linear-gradient(to right, rgba(6, 78, 59, 0.88), rgba(15, 23, 42, 0.58)),
+            url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop');
+        background-position: center;
+        background-size: cover;
+        background-attachment: fixed;
+        color: var(--gray-800);
+    }
+
+    @media (max-width: 768px) {
+        .track-shell {
+            background-attachment: scroll;
+        }
+    }
+
+    .track-site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem max(1rem, calc((100vw - 1152px) / 2));
+        border-bottom: 1px solid rgba(255,255,255,.14);
+        color: var(--white);
+    }
+
+    .track-brand {
+        color: var(--white);
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .track-nav {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        flex-wrap: wrap;
+    }
+
+    .track-nav a {
+        color: var(--emerald-100);
+        font-size: .8rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .track-nav a:hover,
+    .track-nav a[aria-current="page"] {
+        color: var(--white);
+    }
+
+    .track-nav .track-login {
+        padding: .55rem .8rem;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: .5rem;
+        background: rgba(255,255,255,.1);
+        color: var(--white);
+    }
+
+    .tracking-page {
+        max-width: 800px;
+        margin: 48px auto;
+        padding: 0 16px 40px;
+        color: var(--gray-800);
+    }
+
+    .tracking-header {
+        padding: 25px 28px;
+        background: var(--emerald-900);
+        border-top: 4px solid var(--emerald-400);
+        border-radius: 1.5rem 1.5rem 0 0;
+        color: var(--white);
+    }
+
+    .tracking-eyebrow {
+        margin-bottom: 8px;
+        color: var(--emerald-300);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+    }
+
+    .tracking-title {
+        margin: 0;
+        color: var(--white);
+        font-size: 25px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .tracking-subtitle {
+        max-width: 540px;
+        margin: 9px 0 0;
+        color: var(--emerald-100);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .tracking-panel {
+        padding: 27px 28px;
+        border: 1px solid var(--gray-200);
+        border-top: 0;
+        background: var(--white);
+        box-shadow: 0 8px 25px rgba(6, 78, 59, 0.08);
+        border-radius: 0 0 1.5rem 1.5rem;
+    }
+
+    .tracking-instruction {
+        margin-bottom: 17px;
+        color: var(--gray-600);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .tracking-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 21px;
+    }
+
+    .tracking-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 45px;
+        padding: 11px 13px;
+        border: 1px solid var(--gray-300);
+        border-radius: 2px;
+        background: var(--gray-50);
+        color: var(--gray-900);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .tracking-input::placeholder {
+        color: var(--gray-400);
+        text-transform: none;
+    }
+
+    .tracking-input:focus {
+        border-color: var(--emerald-600);
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .tracking-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 110px;
+        min-height: 45px;
+        padding: 10px 20px;
+        border: 1px solid var(--emerald-700);
+        border-radius: 2px;
+        background: var(--emerald-700);
+        color: var(--white);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .tracking-button:hover {
+        border-color: var(--emerald-900);
+        background: var(--emerald-900);
+    }
+
+    .tracking-error {
+        margin-top: 15px;
+        padding: 13px 15px;
+        border: 1px solid #ead4d8;
+        border-left: 3px solid #873d48;
+        background: #faf1f2;
+        color: #873d48;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .result-section {
+        margin-top: 26px;
+        padding-top: 23px;
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .result-heading {
+        margin: 0;
+        color: var(--emerald-900);
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .result-description {
+        margin-top: 5px;
+        color: var(--gray-500);
+        font-size: 11px;
+    }
+
+    .tracking-timeline {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 22px 0 8px;
+    }
+
+    .timeline-step {
+        position: relative;
+        min-width: 0;
+        padding-top: 22px;
+        color: var(--gray-400);
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .timeline-step::before {
+        position: absolute;
+        top: 5px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: var(--gray-200);
+        content: "";
+    }
+
+    .timeline-step:first-child::before { left: 50%; width: 50%; }
+    .timeline-step:last-child::before { width: 50%; }
+
+    .timeline-step::after {
+        position: absolute;
+        top: 0;
+        left: calc(50% - 6px);
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--gray-300);
+        border-radius: 999px;
+        background: var(--white);
+        content: "";
+        z-index: 1;
+    }
+
+    .timeline-step.is-done,
+    .timeline-step.is-current { color: var(--emerald-800); }
+    .timeline-step.is-done::before,
+    .timeline-step.is-current::before { background: var(--emerald-300); }
+    .timeline-step.is-done::after,
+    .timeline-step.is-current::after {
+        border-color: var(--emerald-600);
+        background: var(--emerald-600);
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 24px;
+        margin-top: 19px;
+    }
+
+    .result-item {
+        min-width: 0;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--gray-100);
+    }
+
+    .result-label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--gray-500);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+    }
+
+    .result-value {
+        display: block;
+        color: var(--gray-800);
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .result-reference {
+        color: var(--emerald-900);
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .copy-reference {
+        margin-left: 8px;
+        padding: 4px 8px;
+        border: 1px solid var(--emerald-200);
+        border-radius: 4px;
+        background: var(--emerald-50);
+        color: var(--emerald-800);
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .copy-reference:hover {
+        background: var(--emerald-100);
+    }
+
+    .result-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border: 1px solid transparent;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .status-approved {
+        border-color: var(--emerald-200);
+        background: var(--emerald-50);
+        color: var(--emerald-800);
+    }
+
+    .status-rejected {
+        border-color: #ead4d8;
+        background: #f7edef;
+        color: #873d48;
+    }
+
+    .status-needs-action {
+        border-color: #eadbc4;
+        background: #faf4e9;
+        color: #946a2c;
+    }
+
+    .status-default {
+        border-color: var(--emerald-200);
+        background: var(--emerald-50);
+        color: var(--emerald-800);
+    }
+
+    .tracking-footer {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--gray-200);
+        color: var(--gray-500);
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 540px) {
+        .track-site-header {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: .85rem 1rem;
+        }
+
+        .track-nav {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .tracking-page {
+            margin-top: 25px;
+        }
+
+        .tracking-header {
+            padding: 22px 19px;
+        }
+
+        .tracking-title {
+            font-size: 21px;
+        }
+
+        .tracking-panel {
+            padding: 21px 19px;
+        }
+
+        .tracking-form {
+            flex-direction: column;
+        }
+
+        .tracking-button {
+            width: 100%;
+        }
+
+        .result-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tracking-timeline { gap: 6px; }
+        .timeline-step { font-size: 10px; }
+    }
+</style>
+
+<div class="track-shell">
+    <header class="track-site-header">
+        <a class="track-brand" href="{% url 'visa_apply' company.slug %}">
+            {% if company %}{{ company.name }}{% else %}Visa Consultancy{% endif %}
+        </a>
+        <nav class="track-nav" aria-label="Application navigation">
+            <a href="{% url 'visa_apply' company.slug %}">Apply for Visa</a>
+            <a href="{% url 'track_application' company.slug %}" aria-current="page">Check Status</a>
+            <a class="track-login" href="{% url 'admin_login' %}">Staff Login</a>
+        </nav>
+    </header>
+
+    <main class="tracking-page">
+
+    <header class="tracking-header">
+        <div class="tracking-eyebrow">
+            Application Services
+        </div>
+
+        <h1 class="tracking-title">
+            Track Your Application
+        </h1>
+
+        <p class="tracking-subtitle">
+            Check the latest status and details of your visa application
+            using your application reference number.
+        </p>
+    </header>
+
+    <section class="tracking-panel">
+
+        <p class="tracking-instruction">
+            Enter the reference number provided after submitting your
+            application. For example: VISA-2026-12345.
+        </p>
+
+        <form method="post" class="tracking-form">
             {% csrf_token %}
-            <input type="text" name="application_number" placeholder="VISA-2026-XXXXX" required
-                   class="flex-1 border rounded px-4 py-2 uppercase">
-            <button type="submit" class="bg-emerald-700 text-white px-6 py-2 rounded hover:bg-emerald-800">
-                Track
+            <input
+                type="text"
+                name="application_number"
+                placeholder="VISA-2026-XXXXX"
+                aria-label="Application reference number"
+                autocomplete="off"
+                required
+                class="tracking-input"
+            >
+
+            <button type="submit" class="tracking-button">
+                Track Application
             </button>
         </form>
 
         {% if error %}
-            <div class="bg-red-50 border border-red-200 text-red-800 p-4 rounded text-sm mb-4">
+            <div class="tracking-error" role="alert">
                 {{ error }}
             </div>
         {% endif %}
 
         {% if application %}
-            <div class="border-t pt-6 mt-6">
-                <h2 class="font-semibold text-lg mb-4 text-gray-800">Application Found</h2>
-                <dl class="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-gray-500">Reference</dt>
-                        <dd class="font-mono font-semibold">{{ application.application_number }}</dd>
+            <div class="result-section">
+
+                <h2 class="result-heading">
+                    Application Found
+                </h2>
+
+                <p class="result-description">
+                    The following information is associated with your reference number.
+                </p>
+
+                <div class="tracking-timeline" aria-label="Application progress">
+                    <div class="timeline-step is-done">Submitted</div>
+                    <div class="timeline-step {% if application.status == 'under_review' or application.status == 'needs_action' %}is-current{% elif application.status == 'approved' or application.status == 'rejected' %}is-done{% endif %}">
+                        Under review
                     </div>
-                    <div>
-                        <dt class="text-gray-500">Applicant Name</dt>
-                        <dd>{{ application.full_name }}</dd>
+                    <div class="timeline-step {% if application.status == 'approved' or application.status == 'rejected' %}is-current{% endif %}">
+                        Decision
                     </div>
-                    <div>
-                        <dt class="text-gray-500">Destination</dt>
-                        <dd>{{ application.country.name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Visa Type</dt>
-                        <dd>{{ application.visa_type.name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Submitted On</dt>
-                        <dd>{{ application.submitted_at|date:"Y-m-d" }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-500">Current Status</dt>
-                        <dd>
-                            <span class="px-3 py-1 rounded-full text-xs font-semibold
-                                {% if application.status == 'approved' %}bg-green-100 text-green-800
-                                {% elif application.status == 'rejected' %}bg-red-100 text-red-800
-                                {% elif application.status == 'needs_action' %}bg-amber-100 text-amber-800
-                                {% else %}bg-emerald-100 text-emerald-800{% endif %}">
-                                {{ application.get_status_display }}
-                            </span>
+                </div>
+
+                <dl class="result-grid">
+
+                    <div class="result-item">
+                        <dt class="result-label">Reference Number</dt>
+                        <dd class="result-value result-reference">
+                            <span id="trackingReference">{{ application.application_number }}</span>
+                            <button type="button" class="copy-reference" id="copyReferenceBtn">Copy</button>
                         </dd>
                     </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Applicant Name</dt>
+                        <dd class="result-value">
+                            {{ application.full_name }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Destination</dt>
+                        <dd class="result-value">
+                            {{ application.country.name }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Visa Type</dt>
+                        <dd class="result-value">
+                            {{ application.visa_type.name }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Submitted On</dt>
+                        <dd class="result-value">
+                            {{ application.submitted_at|date:"Y-m-d" }}
+                        </dd>
+                    </div>
+
+                    <div class="result-item">
+                        <dt class="result-label">Current Status</dt>
+                        <dd class="result-value">
+
+                            <span class="result-status
+                                {% if application.status == 'approved' %}status-approved
+                                {% elif application.status == 'rejected' %}status-rejected
+                                {% elif application.status == 'needs_action' %}status-needs-action
+                                {% else %}status-default{% endif %}"
+                            >
+                                {{ application.get_status_display }}
+                            </span>
+
+                        </dd>
+                    </div>
+
                 </dl>
+
+                {% if application.status == 'needs_action' %}
+                <div class="tracking-error" role="note">
+                    Please contact your agency. Additional information or documents are required.
+                </div>
+                {% elif application.status == 'approved' %}
+                <div class="tracking-instruction" role="status">
+                    Your application has been approved. Please follow your agency's next instructions.
+                </div>
+                {% elif application.status == 'rejected' %}
+                <div class="tracking-error" role="note">
+                    Please contact your agency for details about this decision.
+                </div>
+                {% endif %}
+
             </div>
+
         {% endif %}
-    </div>
+
+        <div class="tracking-footer">
+            Please keep your application reference number available
+            whenever you need to check your application status.
+        </div>
+
+    </section>
+    </main>
 </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var button = document.getElementById("copyReferenceBtn");
+    var reference = document.getElementById("trackingReference");
+    if (!button || !reference) return;
+    button.addEventListener("click", function () {
+        navigator.clipboard.writeText(reference.textContent.trim()).then(function () {
+            button.textContent = "Copied";
+            setTimeout(function () { button.textContent = "Copy"; }, 1600);
+        });
+    });
+});
+</script>
 {% endblock %}

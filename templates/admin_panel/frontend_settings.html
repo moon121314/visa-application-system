@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -5,62 +6,300 @@
 {% block page_title %}Frontend Customization{% endblock %}
 
 {% block content %}
-<div class="mb-4">
-    <a href="{% url 'agency_dashboard' %}" class="text-sm text-slate-500 hover:underline">← Back to Dashboard</a>
+<style>
+    .frontend-settings-page {
+        color: #24352e;
+    }
+
+    .frontend-settings-page .settings-card {
+        border-color: #dfe8e1;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.045);
+    }
+
+    .frontend-settings-page .settings-card-header {
+        background: #fbfdfb;
+        border-color: #dfe8e1;
+    }
+
+    .frontend-settings-page textarea {
+        min-height: 112px;
+        resize: vertical;
+    }
+
+    .frontend-settings-page textarea:focus {
+        border-color: #047857;
+        box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+    }
+
+    .frontend-settings-page input[type="checkbox"]:focus-visible,
+    .frontend-settings-page a:focus-visible,
+    .frontend-settings-page button:focus-visible {
+        outline: 3px solid rgba(214, 180, 185, 0.75);
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 640px) {
+        .frontend-settings-page {
+            width: 100%;
+        }
+
+        .frontend-settings-page .settings-card-header,
+        .frontend-settings-page .settings-card-body {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .frontend-settings-page .settings-toggle {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="frontend-settings-page w-full max-w-4xl space-y-8">
+
+    <!-- Page Introduction -->
+    <div class="border-b border-slate-200 pb-6">
+        <div class="flex items-center gap-3 mb-3">
+            <span class="h-1 w-10 bg-rose-800"></span>
+            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+                Website Configuration
+            </span>
+        </div>
+
+        <h2 class="text-2xl font-semibold tracking-tight text-slate-900">
+            Frontend Settings
+        </h2>
+
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+            Manage the sections displayed to applicants and customize the
+            notices shown throughout the application process.
+        </p>
+
+        <a href="{% url 'agency_dashboard' %}"
+           class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-800 transition hover:text-rose-800">
+            <span aria-hidden="true">&larr;</span>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <form method="post" class="space-y-7">
+        {% csrf_token %}
+
+        <!-- Section Visibility -->
+        <section class="settings-card overflow-hidden border bg-white">
+            <div class="settings-card-header border-b px-6 py-5">
+                <div class="flex items-start gap-4">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center bg-emerald-50 text-emerald-800">
+                        <i data-lucide="layout-panel-top" class="h-5 w-5"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">
+                            Section Visibility
+                        </h3>
+                        <p class="mt-1 text-sm leading-5 text-slate-500">
+                            Choose which sections applicants can see on the public application form.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card-body divide-y divide-slate-100 px-6">
+                <label class="settings-toggle flex cursor-pointer items-center justify-between gap-5 py-5">
+                    <div class="min-w-0">
+                        <span class="block text-sm font-semibold text-slate-800">
+                            Documents Upload Section
+                        </span>
+                        <span class="mt-1 block text-sm leading-5 text-slate-500">
+                            Display the document upload step to applicants.
+                        </span>
+                    </div>
+
+                    <input type="checkbox"
+                           name="show_documents_section"
+                           {% if setting.show_documents_section %}checked{% endif %}
+                           class="h-5 w-5 shrink-0 cursor-pointer accent-emerald-800">
+                </label>
+
+                <label class="settings-toggle flex cursor-pointer items-center justify-between gap-5 py-5">
+                    <div class="min-w-0">
+                        <span class="block text-sm font-semibold text-slate-800">
+                            China Extra Information Section
+                        </span>
+                        <span class="mt-1 block text-sm leading-5 text-slate-500">
+                            Display the China-specific information step when China is selected.
+                        </span>
+                    </div>
+
+                    <input type="checkbox"
+                           name="show_china_section"
+                           {% if setting.show_china_section %}checked{% endif %}
+                           class="h-5 w-5 shrink-0 cursor-pointer accent-emerald-800">
+                </label>
+            </div>
+        </section>
+
+        <!-- Custom Notices -->
+        <section class="settings-card overflow-hidden border bg-white">
+            <div class="settings-card-header border-b px-6 py-5">
+                <div class="flex items-start gap-4">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center bg-rose-50 text-rose-800">
+                        <i data-lucide="message-square-text" class="h-5 w-5"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">
+                            Custom Notices
+                        </h3>
+                        <p class="mt-1 text-sm leading-5 text-slate-500">
+                            Configure additional information displayed to applicants.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card-body space-y-6 p-6">
+                <!-- Application Form Notice -->
+                <div>
+                    <label for="custom_form_notice"
+                           class="mb-2 block text-sm font-semibold text-slate-800">
+                        Application Form Notice
+                    </label>
+
+                    <textarea id="custom_form_notice"
+                              name="custom_form_notice"
+                              rows="4"
+                              placeholder="Enter a notice for applicants..."
+                              class="w-full border border-slate-300 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-800 focus:bg-white focus:ring-2 focus:ring-emerald-800/10">{{ setting.custom_form_notice }}</textarea>
+
+                    <p class="mt-2 text-xs leading-5 text-slate-500">
+                        Displayed at the top of the public application form.
+                        <span class="float-right font-medium text-emerald-800">
+                            <span data-character-count="custom_form_notice">0</span> characters
+                        </span>
+                    </p>
+                </div>
+
+                <div class="border-t border-slate-100"></div>
+
+                <!-- Confirmation Page Notice -->
+                <div>
+                    <label for="custom_confirmation_notice"
+                           class="mb-2 block text-sm font-semibold text-slate-800">
+                        Confirmation Page Notice
+                    </label>
+
+                    <textarea id="custom_confirmation_notice"
+                              name="custom_confirmation_notice"
+                              rows="4"
+                              placeholder="Enter a confirmation notice..."
+                              class="w-full border border-slate-300 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-800 focus:bg-white focus:ring-2 focus:ring-emerald-800/10">{{ setting.custom_confirmation_notice }}</textarea>
+
+                    <p class="mt-2 text-xs leading-5 text-slate-500">
+                        Displayed on the application confirmation page.
+                        <span class="float-right font-medium text-emerald-800">
+                            <span data-character-count="custom_confirmation_notice">0</span> characters
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Preview -->
+        <section class="settings-card overflow-hidden border bg-white">
+            <div class="settings-card-header border-b px-6 py-5">
+                <div class="flex items-start gap-4">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center bg-emerald-50 text-emerald-800">
+                        <i data-lucide="eye" class="h-5 w-5"></i>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">Live Preview</h3>
+                        <p class="mt-1 text-sm leading-5 text-slate-500">
+                            See how your notices will appear to applicants before saving.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-card-body space-y-4 p-6">
+                <div class="border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">
+                    <p class="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-700">Application form notice</p>
+                    <p data-preview-content="custom_form_notice" class="whitespace-pre-wrap">No application notice configured.</p>
+                </div>
+
+                <div class="border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-900">
+                    <p class="mb-1 text-xs font-bold uppercase tracking-wide text-rose-800">Confirmation notice</p>
+                    <p data-preview-content="custom_confirmation_notice" class="whitespace-pre-wrap">No confirmation notice configured.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Actions -->
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-end">
+            <button type="button"
+                    id="reset-settings"
+                    class="inline-flex items-center justify-center border border-rose-200 bg-white px-5 py-3 text-sm font-semibold text-rose-800 transition hover:border-rose-300 hover:bg-rose-50 sm:mr-auto">
+                Reset to defaults
+            </button>
+
+            <a href="{% url 'agency_dashboard' %}"
+               class="inline-flex items-center justify-center border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 bg-emerald-900 px-7 py-3 text-sm font-semibold text-white transition hover:bg-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:ring-offset-2">
+                <i data-lucide="save" class="h-4 w-4"></i>
+                Save Settings
+            </button>
+        </div>
+    </form>
 </div>
 
-<form method="post" class="max-w-3xl space-y-6">
-    {% csrf_token %}
+<script>
+    (() => {
+        const form = document.querySelector('.frontend-settings-page form');
+        const documentToggle = document.querySelector('[name="show_documents_section"]');
+        const defaultDocumentState = documentToggle ? documentToggle.checked : true;
+        const fields = ['custom_form_notice', 'custom_confirmation_notice'];
 
-    <div class="bg-white rounded-xl border border-slate-200 p-6">
-        <h2 class="text-lg font-semibold text-slate-800 mb-1">Section Visibility</h2>
-        <p class="text-sm text-slate-500 mb-4">Control which sections appear on the public application form.</p>
+        const updatePreview = (fieldName) => {
+            const field = document.getElementById(fieldName);
+            const count = document.querySelector(`[data-character-count="${fieldName}"]`);
+            const preview = document.querySelector(`[data-preview-content="${fieldName}"]`);
+            if (!field || !preview) return;
 
-        <div class="space-y-3">
-            <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" name="show_documents_section"
-                       {% if setting.show_documents_section %}checked{% endif %}
-                       class="w-5 h-5 text-primary">
-                <div>
-                    <div class="font-medium text-slate-800">Documents Upload Section</div>
-                    <div class="text-xs text-slate-500">Show the document upload step to applicants.</div>
-                </div>
-            </label>
-            <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" name="show_china_section"
-                       {% if setting.show_china_section %}checked{% endif %}
-                       class="w-5 h-5 text-primary">
-                <div>
-                    <div class="font-medium text-slate-800">China Extra Info Section</div>
-                    <div class="text-xs text-slate-500">Show the China-specific step even when China is selected.</div>
-                </div>
-            </label>
-        </div>
-    </div>
+            const value = field.value.trim();
+            preview.textContent = value || `No ${fieldName === 'custom_form_notice' ? 'application' : 'confirmation'} notice configured.`;
+            if (count) count.textContent = field.value.length;
+        };
 
-    <div class="bg-white rounded-xl border border-slate-200 p-6">
-        <h2 class="text-lg font-semibold text-slate-800 mb-1">Custom Notices</h2>
-        <p class="text-sm text-slate-500 mb-4">Add custom content blocks. Plain text or HTML. Leave blank to hide.</p>
+        fields.forEach((fieldName) => {
+            const field = document.getElementById(fieldName);
+            if (field) field.addEventListener('input', () => updatePreview(fieldName));
+            updatePreview(fieldName);
+        });
 
-        <div class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Application Form Notice</label>
-                <textarea name="custom_form_notice" rows="4"
-                          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">{{ setting.custom_form_notice }}</textarea>
-                <p class="text-xs text-slate-400 mt-1">Shown at the top of the application form.</p>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Confirmation Page Notice</label>
-                <textarea name="custom_confirmation_notice" rows="4"
-                          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">{{ setting.custom_confirmation_notice }}</textarea>
-                <p class="text-xs text-slate-400 mt-1">Shown on the application confirmation page.</p>
-            </div>
-        </div>
-    </div>
+        document.getElementById('reset-settings')?.addEventListener('click', () => {
+            if (!window.confirm('Reset both notices and section visibility to their default values?')) return;
+            if (documentToggle) documentToggle.checked = true;
+            const chinaToggle = document.querySelector('[name="show_china_section"]');
+            if (chinaToggle) chinaToggle.checked = true;
+            fields.forEach((fieldName) => {
+                const field = document.getElementById(fieldName);
+                if (field) field.value = '';
+                updatePreview(fieldName);
+            });
+        });
 
-    <div class="flex justify-end gap-3">
-        <a href="{% url 'agency_dashboard' %}" class="px-5 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 hover:bg-slate-50">Cancel</a>
-        <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark">Save Settings</button>
-    </div>
-</form>
+        form?.addEventListener('submit', (event) => {
+            if (defaultDocumentState && documentToggle && !documentToggle.checked &&
+                !window.confirm('Disable the document upload step for applicants?')) {
+                event.preventDefault();
+            }
+        });
+    })();
+</script>
 {% endblock %}

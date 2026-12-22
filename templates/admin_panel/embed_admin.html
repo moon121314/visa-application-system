@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -5,8 +6,107 @@
 {% block page_title %}Django Admin{% endblock %}
 
 {% block content %}
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: calc(100vh - 140px);">
-    <!-- Loads the native Django Admin inside an iframe -->
-    <iframe src="/admin/" class="w-full h-full border-0" title="Django Admin"></iframe>
+<style>
+    .django-admin-page {
+        min-height: calc(100vh - 150px);
+    }
+
+    .django-admin-workspace {
+        height: auto;
+        min-height: 0;
+        border: 1px solid #dfe8e1;
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 8px 24px rgba(6, 78, 59, 0.045);
+        overflow: hidden;
+    }
+
+    .django-admin-workspace iframe {
+        display: block;
+        width: 100%;
+        height: 560px;
+        min-height: 560px;
+    }
+
+    @media (max-width: 640px) {
+        .django-admin-page {
+            min-height: auto;
+        }
+
+        .django-admin-workspace {
+            min-height: 0;
+        }
+
+        .django-admin-workspace iframe {
+            min-height: 520px;
+            height: 520px;
+        }
+    }
+</style>
+
+<div class="django-admin-page flex flex-col">
+
+    <!-- Page Introduction -->
+    <div class="mb-5 flex flex-col gap-2 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <div class="mb-2 flex items-center gap-3">
+                <span class="h-1 w-8 bg-rose-800"></span>
+                <span class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-800">
+                    System Management
+                </span>
+            </div>
+
+            <h2 class="text-xl font-semibold tracking-tight text-slate-900">
+                Django Administration
+            </h2>
+
+            <p class="mt-1 text-sm text-slate-500">
+                Access the built-in Django administration interface.
+            </p>
+        </div>
+
+        <a href="/admin/"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="inline-flex items-center justify-center gap-2 border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-800 hover:text-emerald-800">
+            <i data-lucide="external-link" class="h-4 w-4"></i>
+            Open in New Tab
+        </a>
+    </div>
+
+    <!-- Django Admin Workspace -->
+    <div class="django-admin-workspace flex-1">
+        <iframe
+            src="/admin/"
+            title="Django Administration"
+            loading="eager">
+            Your browser does not support embedded pages. Use “Open in New Tab” to access Django Administration.
+        </iframe>
+    </div>
+
 </div>
+
+<script>
+    (() => {
+        const iframe = document.querySelector('.django-admin-workspace iframe');
+        if (!iframe) return;
+
+        const resizeAdmin = () => {
+            try {
+                const documentElement = iframe.contentDocument.documentElement;
+                const body = iframe.contentDocument.body;
+                const contentHeight = Math.max(
+                    documentElement.scrollHeight,
+                    body ? body.scrollHeight : 0
+                );
+                iframe.style.height = `${Math.max(contentHeight + 16, 560)}px`;
+            } catch (error) {
+                // Cross-origin protection keeps the safe fixed-height fallback.
+            }
+        };
+
+        iframe.addEventListener('load', resizeAdmin);
+        window.addEventListener('resize', resizeAdmin);
+    })();
+</script>
 {% endblock %}

@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -5,82 +6,265 @@
 {% block page_title %}{% if is_edit %}Edit Public Link{% else %}Create Public Link{% endif %}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto">
-    <div class="mb-6 flex items-center gap-3">
-        <a href="{% url 'manage_public_links' %}" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
+
+<div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- PAGE HEADER -->
+    <div class="flex items-center gap-3">
+
+        <a
+            href="{% url 'manage_public_links' %}"
+            class="w-10 h-10 flex items-center justify-center bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors shadow-sm"
+            aria-label="Back to public links"
+        >
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
         </a>
-        <div>
-            <h2 class="text-xl font-bold text-slate-800">{% if is_edit %}Edit "{{ link.title }}"{% else %}New Public Application Link{% endif %}</h2>
-            <p class="text-sm text-slate-500">{% if is_edit %}Update this link's settings. The token stays the same.{% else %}Create a shareable link. A secure token will be generated automatically.{% endif %}</p>
+
+        <div class="min-w-0">
+            <h2 class="text-xl font-semibold text-slate-800">
+                {% if is_edit %}
+                    Edit "{{ link.title }}"
+                {% else %}
+                    New Public Application Link
+                {% endif %}
+            </h2>
+
+            <p class="text-sm text-slate-500 mt-1">
+                {% if is_edit %}
+                    Update this link's settings. Its existing token will remain unchanged.
+                {% else %}
+                    Configure a shareable application link for your clients.
+                {% endif %}
+            </p>
         </div>
+
     </div>
 
+    <!-- EXISTING LINK INFORMATION -->
     {% if is_edit %}
-    <div class="mb-5 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm">
-        <div class="font-semibold text-slate-700 mb-1">Public URL</div>
-        <code class="text-xs bg-white px-2 py-1 rounded font-mono text-emerald-700">/f/{{ link.token }}/</code>
-        <div class="mt-2 text-xs text-slate-500">
-            Submissions so far: <strong>{{ link.submission_count }}</strong>
-            · Created {{ link.created_at|date:"Y-m-d H:i" }}
+    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+
+        <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="link" class="w-4 h-4 text-primary"></i>
+            <h3 class="text-sm font-semibold text-slate-800">
+                Existing Public Link
+            </h3>
         </div>
+
+        <div class="bg-white border border-slate-200 rounded-lg p-3">
+            <div class="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+                Public URL
+            </div>
+
+            <code class="text-sm font-mono text-primary break-all">
+                /f/{{ link.token }}/
+            </code>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="file-check" class="w-3.5 h-3.5"></i>
+                Submissions:
+                <strong class="text-slate-700">
+                    {{ link.submission_count }}
+                </strong>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                Created:
+                <strong class="text-slate-700">
+                    {{ link.created_at|date:"Y-m-d H:i" }}
+                </strong>
+            </div>
+
+        </div>
+
     </div>
     {% endif %}
 
-    <form method="post" class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 md:p-8 space-y-6">
+    <!-- FORM -->
+    <form
+        method="post"
+        class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden"
+    >
         {% csrf_token %}
 
-        {% if form.errors %}
-            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
-                <strong class="block mb-1">Please fix the errors below:</strong>
-                <ul class="list-disc list-inside">
+        <div class="p-5 md:p-7 space-y-7">
+
+            <!-- VALIDATION ERRORS -->
+            {% if form.errors %}
+            <div class="bg-rose-50 border border-rose-200 text-rose-800 px-4 py-4 rounded-lg text-sm">
+
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                    <strong>Please correct the following errors:</strong>
+                </div>
+
+                <ul class="list-disc list-inside space-y-1">
                     {% for field, errors in form.errors.items %}
-                        {% for error in errors %}<li>{{ field|title }}: {{ error }}</li>{% endfor %}
+                        {% for error in errors %}
+                        <li>{{ field|title }}: {{ error }}</li>
+                        {% endfor %}
                     {% endfor %}
                 </ul>
-            </div>
-        {% endif %}
 
-        <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Link Title *</label>
-            {{ form.title }}
-            <p class="text-xs text-slate-500 mt-1">Something memorable — e.g. "Student Intake 2027" or "UAE Business Visa — Facebook Campaign"</p>
+            </div>
+            {% endif %}
+
+            <!-- BASIC INFORMATION -->
+            <section class="space-y-4">
+
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-200">
+                    <i data-lucide="file-text" class="w-4 h-4 text-primary"></i>
+                    <h3 class="text-sm font-semibold text-slate-800">
+                        Link Information
+                    </h3>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Link Title <span class="text-rose-600">*</span>
+                    </label>
+
+                    {{ form.title }}
+
+                    <p class="text-xs text-slate-500 mt-2">
+                        Choose a recognizable title, such as "Student Intake 2027" or "UAE Business Visa - Facebook Campaign".
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- EXPIRY AND STATUS -->
+            <section class="space-y-4">
+
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-200">
+                    <i data-lucide="calendar-clock" class="w-4 h-4 text-primary"></i>
+                    <h3 class="text-sm font-semibold text-slate-800">
+                        Availability Settings
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">
+                            Expiry Date and Time
+                            <span class="font-normal text-slate-400">(Optional)</span>
+                        </label>
+
+                        {{ form.expires_at }}
+
+                        <p class="text-xs text-slate-500 mt-2">
+                            Leave blank if the link should not have an expiry date.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center">
+                        <label class="flex items-center gap-3 p-4 w-full bg-slate-50 border border-slate-200 rounded-lg cursor-pointer">
+
+                            {{ form.is_active }}
+
+                            <span>
+                                <span class="block text-sm font-semibold text-slate-800">
+                                    Link is Active
+                                </span>
+
+                                <span class="block text-xs text-slate-500 mt-1">
+                                    Allow clients to use this link.
+                                </span>
+                            </span>
+
+                        </label>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- COUNTRY RESTRICTIONS -->
+            <section class="space-y-4">
+
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-200">
+                    <i data-lucide="globe" class="w-4 h-4 text-primary"></i>
+                    <h3 class="text-sm font-semibold text-slate-800">
+                        Country Restrictions
+                    </h3>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Allowed Countries
+                    </label>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-64 overflow-y-auto border border-slate-200 rounded-lg p-4 bg-slate-50">
+                        {{ form.countries }}
+                    </div>
+
+                    <p class="text-xs text-slate-500 mt-2">
+                        Leave all countries unselected to allow applications for every available country.
+                    </p>
+                </div>
+
+            </section>
+
+            <!-- VISA CATEGORY RESTRICTIONS -->
+            <section class="space-y-4">
+
+                <div class="flex items-center gap-2 pb-3 border-b border-slate-200">
+                    <i data-lucide="layers" class="w-4 h-4 text-primary"></i>
+                    <h3 class="text-sm font-semibold text-slate-800">
+                        Visa Category Restrictions
+                    </h3>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
+                        Allowed Visa Categories
+                    </label>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-4 bg-slate-50">
+                        {{ form.categories }}
+                    </div>
+
+                    <p class="text-xs text-slate-500 mt-2">
+                        Leave all categories unselected to allow every available visa category.
+                    </p>
+                </div>
+
+            </section>
+
         </div>
 
-        <div class="grid md:grid-cols-2 gap-5">
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Expires At (optional)</label>
-                {{ form.expires_at }}
-                <p class="text-xs text-slate-500 mt-1">Leave blank for no expiry. Link stops accepting submissions after this time.</p>
-            </div>
-            <div class="flex items-center pt-6">
-                <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                    {{ form.is_active }}
-                    <span>Link is active</span>
-                </label>
-            </div>
-        </div>
+        <!-- FORM ACTIONS -->
+        <div class="px-5 md:px-7 py-4 bg-slate-50 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-end gap-3">
 
-        <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Restrict to Countries (leave blank = all allowed)</label>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-64 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
-                {{ form.countries }}
-            </div>
-        </div>
+            <a
+                href="{% url 'manage_public_links' %}"
+                class="inline-flex items-center justify-center px-6 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-sm font-semibold transition-colors"
+            >
+                Cancel
+            </a>
 
-        <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-2">Restrict to Visa Categories (leave blank = all allowed)</label>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-48 overflow-y-auto border border-slate-200 rounded-lg p-3 bg-slate-50">
-                {{ form.categories }}
-            </div>
-        </div>
+            <button
+                type="submit"
+                class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white px-7 py-2.5 rounded-lg text-sm font-semibold transition-colors shadow-sm"
+            >
+                <i data-lucide="{% if is_edit %}save{% else %}plus{% endif %}" class="w-4 h-4"></i>
 
-        <div class="pt-6 border-t border-slate-200 flex justify-end gap-3">
-            <a href="{% url 'manage_public_links' %}" class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">Cancel</a>
-            <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-8 py-2.5 rounded-lg font-medium transition-colors shadow-sm">
-                {% if is_edit %}Save Changes{% else %}Create Link{% endif %}
+                {% if is_edit %}
+                    Save Changes
+                {% else %}
+                    Create Link
+                {% endif %}
             </button>
+
         </div>
+
     </form>
+
 </div>
+
 {% endblock %}

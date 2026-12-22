@@ -2,46 +2,44 @@ from __future__ import annotations
 
 import io
 import json as jsonlib
+import logging
 import mimetypes
 import os
 import random
 import re
-import requests
-import logging
-import zipfile
-import urllib.parse
 import tempfile
+import zipfile
+from datetime import date, datetime
 from functools import wraps
 
-from datetime import date, datetime, timedelta
-import calendar
+import requests
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.auth.views import LoginView
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.views import LoginView
 from django.core.cache import cache
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.core.paginator import Paginator
 from django.db import models, transaction
 from django.db.models import Count, Q
-from django.db.models.functions import TruncMonth
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils import translation
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
     ChinaPersonalInformationForm,
-    VisaApplicationForm,
-    DocumentRequirementForm,
     CompanyCreationForm,
     CompanyEditForm,
+    DocumentRequirementForm,
     PublicFormLinkForm,
     StaffCreationForm,
+    VisaApplicationForm,
 )
 from .models import (
     ApplicantProfile,
@@ -50,23 +48,23 @@ from .models import (
     ApplicationDocumentRequirement,
     ApplicationNote,
     ApplicationStatusHistory,
+    Company,
+    CompanyMembership,
     Country,
     DocumentRequirement,
     PublicFormLink,
+    SystemSetting,
     VisaCategory,
     VisaType,
-    SystemSetting,
-    Company,
-    CompanyMembership,
-)
-from .security import detect_real_extension, safe_filename
-from .permissions import (
-    log_action,
-    tenant_scope_qs,
-    tenant_get_or_404,
-    require_perm,
 )
 from .ocr import scan_passport
+from .permissions import (
+    log_action,
+    require_perm,
+    tenant_get_or_404,
+    tenant_scope_qs,
+)
+from .security import detect_real_extension, safe_filename
 
 logger = logging.getLogger(__name__)
 
@@ -122,6 +120,21 @@ def root_required(view_func):
 staff_required = user_passes_test(lambda u: u.is_authenticated and u.is_staff)
 
 
+def _get_request_data(request):
+    """Return request.POST for form submits and JSON payloads for API requests."""
+    content_type = (getattr(request, "content_type", "") or "").lower()
+    if "application/json" in content_type:
+        try:
+            body = request.body.decode("utf-8") if getattr(request, "body", None) else ""
+            if not body.strip():
+                return {}
+            data = jsonlib.loads(body)
+            return data if isinstance(data, dict) else {}
+        except (TypeError, ValueError, UnicodeDecodeError):
+            return {}
+    return request.POST.copy()
+
+
 # ==============================================================
 # AUTH
 # ==============================================================
@@ -142,7 +155,7 @@ class CaseInsensitiveAuthenticationForm(AuthenticationForm):
             raise self.get_invalid_login_error()
 
         if user.check_password(password):
-            user.backend = "django.contrib.auth.backends.ModelBackend"
+            setattr(user, "backend", "django.contrib.auth.backends.ModelBackend")
             self.confirm_login_allowed(user)
             self.user_cache = user
             return self.cleaned_data
@@ -162,12 +175,13 @@ class SecureLoginView(LoginView):
     authentication_form = CaseInsensitiveAuthenticationForm
 
     def form_invalid(self, form):
-        response = super().form_invalid(form)
-        if getattr(response, "context_data", None) is None:
-            response.context_data = {}
         username = self.request.session.pop("password_migration_needed", None)
-        response.context_data["password_migration_needed"] = bool(username)
-        return response
+        return self.render_to_response(
+            self.get_context_data(
+                form=form,
+                password_migration_needed=bool(username),
+            )
+        )
 
 
 # ==============================================================
@@ -180,54 +194,72 @@ def _get_requirements(
     category,
     visa_type,
     profile,
-    company,
+    company=None,
     has_children=False,
     is_sponsored=False,
     marital_status="",
 ):
+    """
+    Return applicable global and agency-specific document requirements.
+
+    Global requirements are shared across agencies. Agency-specific
+    requirements remain isolated to their owning company.
+    """
     qs = (
         DocumentRequirement.objects.filter(
-            company=company, country=country, is_active=True, visible_to_client=True
+            Q(company__isnull=True) | Q(company=company),
+            country=country,
+            is_active=True,
+            visible_to_client=True,
         )
+        .exclude(requirement_type="not_applicable")
         .filter(Q(visa_type=visa_type) | Q(visa_type__isnull=True))
         .filter(Q(category=category) | Q(category__isnull=True))
         .filter(
-            Q(required_for_profiles__isnull=True) | Q(required_for_profiles=profile)
+            Q(required_for_profiles__isnull=True)
+            | Q(required_for_profiles=profile)
         )
     )
+
     if not is_sponsored:
         qs = qs.exclude(requires_sponsor=True)
+
     if not has_children:
         qs = qs.exclude(requires_children=True)
+
     if marital_status:
         qs = qs.filter(
-            Q(requires_marital_status="") | Q(requires_marital_status=marital_status)
+            Q(requires_marital_status="")
+            | Q(requires_marital_status=marital_status)
         )
     else:
         qs = qs.filter(requires_marital_status="")
-    return qs.select_related("document_type").distinct().order_by("sort_order", "title")
+
+    return (
+        qs.select_related("document_type")
+        .distinct()
+        .order_by("sort_order", "title")
+    )
 
 
 def _resolve_category_and_visa_type(profile, country):
-    if profile.slug == "student":
-        category = VisaCategory.objects.filter(
-            slug="student-study", is_active=True
-        ).first()
-    elif profile.slug == "business-owner":
-        category = VisaCategory.objects.filter(slug="business", is_active=True).first()
-    else:
-        category = VisaCategory.objects.filter(
-            slug="tourist-visitor", is_active=True
-        ).first()
-    if not category:
-        category = VisaCategory.objects.filter(is_active=True).first()
-    visa_type = None
-    if category:
-        visa_type = VisaType.objects.filter(
-            country=country, category=category, is_active=True
-        ).first()
-    if not visa_type:
-        visa_type = VisaType.objects.filter(country=country, is_active=True).first()
+    """
+    Resolve the visa category from the applicant profile configuration.
+
+    A profile without an active default category, or without an active
+    visa type for the selected country and category, cannot proceed.
+    """
+    category = profile.default_category
+
+    if not category or not category.is_active:
+        return None, None
+
+    visa_type = VisaType.objects.filter(
+        country=country,
+        category=category,
+        is_active=True,
+    ).first()
+
     return category, visa_type
 
 
@@ -259,11 +291,11 @@ def _parse_children(post_data):
 
     out = []
     indexes = sorted(
-        set(
+        {
             int(m.group(1))
             for key in post_data
             if (m := re.match(r"^child_name_(\d+)$", key))
-        )
+        }
     )
     for i in indexes:
         name = (post_data.get(f"child_name_{i}") or "").strip()
@@ -293,13 +325,9 @@ def _parse_children(post_data):
 
 
 def _is_filled(value):
-    if value is None:
-        return False
-    if isinstance(value, str) and not value.strip():
-        return False
-    if isinstance(value, (list, dict, tuple, set)) and not value:
-        return False
-    return True
+    return value is not None and not (
+        isinstance(value, str) and not value.strip()
+    ) and not (isinstance(value, (list, dict, tuple, set)) and not value)
 
 
 def _fmt_date(value):
@@ -322,7 +350,7 @@ def _format_print_value(instance, field):
     if callable(display_method):
         try:
             value = display_method()
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             pass
     if isinstance(value, datetime):
         return _fmt_dt(value)
@@ -359,7 +387,8 @@ def _model_print_rows(instance, excluded_fields=None):
             continue
         try:
             value = _format_print_value(instance, field)
-        except Exception:
+        except (AttributeError, ObjectDoesNotExist, TypeError, ValueError):
+            logger.warning("Could not format print field %s", field.name, exc_info=True)
             continue
         if _is_filled(value):
             rows.append((_print_label(field.verbose_name or field.name), value))
@@ -450,7 +479,7 @@ def _build_print_sections(application):
 def _build_china_print(application):
     try:
         china_info = getattr(application, "china_personal_info", None)
-    except Exception:
+    except ObjectDoesNotExist:
         china_info = None
     if not china_info:
         return None
@@ -712,15 +741,21 @@ def _render_apply_form(request, company, public_link=None):
 
 def apply_home(request, company_slug):
     """
-    Backward-compat: /apply/<slug>/
-    Redirects to /f/<token>/ if the company has a default link.
-    Otherwise renders the form inline (legacy behaviour).
+    Render the agency's default application form at the readable agency URL.
+
+    The token URL remains available for existing secure/shared links, but new
+    visitors keep the meaningful ``/apply/<agency-slug>/`` address in the
+    browser instead of being redirected to an opaque token.
     """
     company = get_object_or_404(
         Company, slug=company_slug, is_active=True, status="active"
     )
     if company.default_public_link:
-        return redirect("apply_via_link", token=company.default_public_link.token)
+        if not company.default_public_link.is_valid():
+            raise Http404()
+        return _render_apply_form(
+            request, company, public_link=company.default_public_link
+        )
     return _render_apply_form(request, company, public_link=None)
 
 
@@ -823,7 +858,7 @@ def confirm_via_link(request, token, app_token):
 
 @require_GET
 def visa_types_json(request, company_slug):
-    company = get_object_or_404(Company, slug=company_slug, is_active=True)
+    get_object_or_404(Company, slug=company_slug, is_active=True)
     qs = VisaType.objects.filter(is_active=True).select_related("category")
     if request.GET.get("country"):
         qs = qs.filter(country_id=request.GET["country"])
@@ -852,7 +887,7 @@ def checklist_json(request, company_slug):
     try:
         profile = ApplicantProfile.objects.get(pk=profile_id, is_active=True)
         country = Country.objects.get(pk=country_id, is_active=True)
-    except Exception:
+    except (ApplicantProfile.DoesNotExist, Country.DoesNotExist, TypeError, ValueError):
         return JsonResponse({"error": "Invalid"}, status=400)
     category, visa_type = _resolve_category_and_visa_type(profile, country)
     if not category or not visa_type:
@@ -887,26 +922,68 @@ def checklist_json(request, company_slug):
 @require_POST
 @simple_ratelimit("send_otp", max_requests=5, window_seconds=60)
 def send_otp(request):
-    phone = request.POST.get("phone", "").strip()
+    data = _get_request_data(request)
+    phone = str(data.get("phone") or request.POST.get("phone", "")).strip()
+    
     if not phone:
         return JsonResponse({"error": "Phone number is required."}, status=400)
     if not re.fullmatch(r"01[3-9]\d{8}", phone):
         return JsonResponse({"error": "Invalid Bangladesh phone number."}, status=400)
+    
     otp = str(random.randint(100000, 999999))
     cache.set(f"otp_{phone}", otp, timeout=300)
-    print(f"\n{'='*40}\n🔥 OTP FOR {phone} IS: {otp}\n{'='*40}\n")
-    if settings.DEBUG:
-        return JsonResponse(
-            {
-                "ok": True,
-                "debug": True,
-                "otp": otp,
-                "sms_sent": False,
-                "sms_error": "Dev Mode",
-            }
-        )
-    return JsonResponse({"ok": True})
+    
+    api_key = settings.IGL_API_KEY
+    sender_id = settings.IGL_SENDER_ID
+    
+    print(f"\n{'='*40}\n🔥 [TESTING MODE] OTP FOR {phone} IS: {otp}\n{'='*40}\n")
+    
+    
+    if settings.DEBUG and not api_key:
+        print(f"\n{'='*40}\n🔥 DEV MODE OTP FOR {phone} IS: {otp}\n{'='*40}\n")
+        return JsonResponse({
+            "ok": True,
+            "debug": True,
+            "otp": otp,
+            "sms_sent": False,
+            "sms_error": "Dev Mode (No API Key configured)"
+        })
 
+    formatted_phone = f"88{phone}" if phone.startswith("01") else phone
+    message = f"Your Visa Application OTP code is: {otp}. Valid for 5 minutes."
+    
+    params = {
+        "api_key": api_key,
+        "contacts": formatted_phone,
+        "senderid": sender_id,
+        "msg": message,
+    }
+    
+    try:
+        response = requests.get(settings.IGL_SMS_URL, params=params, timeout=10)
+        res_text = response.text.strip()
+        
+        if response.status_code == 200 and "error" not in res_text.lower():
+            return JsonResponse({"ok": True, "sms_sent": True})
+        else:
+            logger.error("IGL SMS Gateway Error: %s", res_text)
+            if settings.DEBUG:
+                print(f"\n{'='*40}\n🔥 FALLBACK OTP FOR {phone} IS: {otp}\nGateway response: {res_text}\n{'='*40}\n")
+                return JsonResponse({
+                    "ok": True, 
+                    "debug": True, 
+                    "otp": otp, 
+                    "sms_sent": False, 
+                    "sms_error": res_text
+                })
+            return JsonResponse({"error": "Failed to send SMS message."}, status=500)
+            
+    except Exception:
+        logger.exception("IGL SMS connection error")
+        if settings.DEBUG:
+            print(f"\n{'='*40}\n🔥 EXCEPTION FALLBACK OTP FOR {phone} IS: {otp}\n{'='*40}\n")
+            return JsonResponse({"ok": True, "debug": True, "otp": otp, "sms_sent": False})
+        return JsonResponse({"error": "SMS gateway connection error."}, status=500)
 
 @require_POST
 @simple_ratelimit("verify_otp", max_requests=20, window_seconds=60)
@@ -948,7 +1025,7 @@ def ocr_scan_api(request):
         if data and any(data.values()):
             return JsonResponse({"success": True, "data": data})
         return JsonResponse({"error": "Could not read MRZ."}, status=400)
-    except Exception as e:
+    except (OSError, RuntimeError, TypeError, ValueError) as e:
         return JsonResponse({"error": str(e)}, status=500)
 
 
@@ -1162,9 +1239,9 @@ def application_detail(request, application_id):
             request=request,
         )
     snapshots = list(
-        application.document_requirements.select_related(
-            "document_type", "source_requirement"
-        ).prefetch_related("documents")
+        ApplicationDocumentRequirement.objects.filter(application=application)
+        .select_related("document_type", "source_requirement")
+        .prefetch_related("documents")
     )
     china_info = getattr(application, "china_personal_info", None)
     if request.method == "POST":
@@ -1215,8 +1292,12 @@ def application_detail(request, application_id):
             "snapshots": snapshots,
             "china_info": china_info,
             "status_choices": Application.STATUS_CHOICES,
-            "history": application.status_history.select_related("changed_by"),
-            "notes": application.application_notes.select_related("author"),
+            "history": ApplicationStatusHistory.objects.filter(
+                application=application
+            ).select_related("changed_by"),
+            "notes": ApplicationNote.objects.filter(application=application).select_related(
+                "author"
+            ),
             "sections": _build_print_sections(application),
             "china_sections": _build_china_print(application),
         },
@@ -1236,9 +1317,9 @@ def application_print(request, application_id):
             request=request,
         )
     snapshots = list(
-        application.document_requirements.select_related(
-            "document_type", "source_requirement"
-        ).prefetch_related("documents")
+        ApplicationDocumentRequirement.objects.filter(application=application)
+        .select_related("document_type", "source_requirement")
+        .prefetch_related("documents")
     )
     return render(
         request,
@@ -1297,7 +1378,7 @@ def download_all_documents(request, application_id):
             target=application,
             request=request,
         )
-    docs = application.documents.all()
+    docs = ApplicationDocument.objects.filter(application=application)
     if not docs.exists():
         messages.warning(request, "No documents uploaded yet.")
         return redirect("visa_application_detail", application_id=application.pk)
@@ -1325,14 +1406,44 @@ def download_all_documents(request, application_id):
 @login_required
 @staff_required
 def manage_checklist(request):
-    requirements = (
-        tenant_scope_qs(DocumentRequirement.objects.all(), request.user)
-        .select_related("country", "visa_type", "category", "document_type")
-        .prefetch_related("required_for_profiles")
-    )
-    page_obj = Paginator(requirements, 50).get_page(request.GET.get("page"))
-    return render(request, "visa_app/manage_checklist.html", {"requirements": page_obj})
+    company = get_user_company(request.user)
 
+    requirements = DocumentRequirement.objects.all()
+
+    if not request.user.is_superuser:
+        if not company:
+            raise PermissionDenied("No company membership")
+
+        requirements = requirements.filter(
+            Q(company__isnull=True) | Q(company=company)
+        )
+
+    requirements = (
+        requirements
+        .select_related(
+            "company",
+            "country",
+            "visa_type",
+            "category",
+            "document_type",
+        )
+        .prefetch_related("required_for_profiles")
+        .order_by("country__name", "sort_order", "title")
+    )
+
+    page_obj = Paginator(requirements, 50).get_page(
+        request.GET.get("page")
+    )
+
+    return render(
+        request,
+        "visa_app/manage_checklist.html",
+        {
+            "requirements": page_obj,
+            "current_company": company,
+            "is_root_admin": request.user.is_superuser,
+        },
+    )
 
 @login_required
 @staff_required
@@ -1369,6 +1480,58 @@ def edit_requirement(request, requirement_id=None):
 
 @login_required
 @staff_required
+@require_perm("visa_app.delete_documentrequirement")
+def confirm_delete_requirement(request, requirement_id):
+    requirement = tenant_get_or_404(
+        request.user,
+        DocumentRequirement,
+        pk=requirement_id,
+    )
+    return render(
+        request,
+        "visa_app/confirm_delete_requirement.html",
+        {"requirement": requirement},
+    )
+
+
+@login_required
+@staff_required
+@require_perm("visa_app.delete_documentrequirement")
+@require_POST
+def delete_requirement(request, requirement_id):
+    requirement = tenant_get_or_404(
+        request.user,
+        DocumentRequirement,
+        pk=requirement_id,
+    )
+
+    requirement_id_value = requirement.pk
+    requirement_title = requirement.title
+    company = requirement.company
+
+    log_action(
+        request.user,
+        company,
+        "delete_document_requirement",
+        target=requirement,
+        metadata={
+            "requirement_id": requirement_id_value,
+            "title": requirement_title,
+        },
+        request=request,
+    )
+
+    requirement.delete()
+
+    messages.success(
+        request,
+        f'Document requirement "{requirement_title}" was deleted.',
+    )
+    return redirect("manage_checklist")
+
+
+@login_required
+@staff_required
 def toggle_documents_section(request):
     company = get_user_company(request.user)
     setting = SystemSetting.get_solo(company=company)
@@ -1401,17 +1564,20 @@ def frontend_settings(request):
 
 def switch_language_redirect(request, lang):
     valid_codes = [code for code, _ in settings.LANGUAGES]
-    next_url = request.GET.get("next", "/")
+    next_url = request.GET.get("next") or request.META.get("HTTP_REFERER") or "/"
     if not url_has_allowed_host_and_scheme(
         next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
     ):
         next_url = "/"
+        
     response = redirect(next_url)
     if lang in valid_codes:
+        translation.activate(lang)
         response.set_cookie(
             settings.LANGUAGE_COOKIE_NAME,
             lang,
             max_age=365 * 24 * 60 * 60,
+            path="/",  # Crucial: Makes the language cookie apply globally across all app paths
             samesite="Lax",
             httponly=False,
         )
@@ -1660,13 +1826,9 @@ def company_stats(request, slug):
 @require_perm("visa_app.change_companymembership")
 def manage_staff(request):
     company = get_user_company(request.user)
-    is_admin = False
-    if request.user.is_superuser:
-        is_admin = True
-    elif (
+    is_admin = request.user.is_superuser or (
         hasattr(request.user, "membership") and request.user.membership.role == "admin"
-    ):
-        is_admin = True
+    )
     if not is_admin:
         raise PermissionDenied("Only Company Admins can manage staff.")
     if company:
@@ -1690,13 +1852,9 @@ def manage_staff(request):
 @require_perm("visa_app.change_companymembership")
 def create_staff(request):
     company = get_user_company(request.user)
-    is_admin = False
-    if request.user.is_superuser:
-        is_admin = True
-    elif (
+    is_admin = request.user.is_superuser or (
         hasattr(request.user, "membership") and request.user.membership.role == "admin"
-    ):
-        is_admin = True
+    )
     if not is_admin:
         raise PermissionDenied("Only Company Admins can create staff.")
     if not company:
@@ -1807,7 +1965,7 @@ def edit_public_link(request, link_id):
     link = get_object_or_404(PublicFormLink, pk=link_id)
     if not request.user.is_superuser:
         company = get_user_company(request.user)
-        if not company or link.company_id != company.id:
+        if not company or link.company.pk != company.pk:
             raise PermissionDenied
 
     if request.method == "POST":
@@ -1846,7 +2004,7 @@ def toggle_public_link(request, link_id):
     link = get_object_or_404(PublicFormLink, pk=link_id)
     if not request.user.is_superuser:
         company = get_user_company(request.user)
-        if not company or link.company_id != company.id:
+        if not company or link.company.pk != company.pk:
             raise PermissionDenied
     link.is_active = not link.is_active
     link.save(update_fields=["is_active"])
@@ -1870,20 +2028,18 @@ def public_link_qr(request, link_id):
     link = get_object_or_404(PublicFormLink, pk=link_id)
     if not request.user.is_superuser:
         company = get_user_company(request.user)
-        if not company or link.company_id != company.id:
+        if not company or link.company.pk != company.id:
             raise PermissionDenied
 
     try:
         import qrcode
-        from io import BytesIO
-
         url = request.build_absolute_uri(f"/f/{link.token}/")
         qr = qrcode.QRCode(version=4, box_size=10, border=2)
         qr.add_data(url)
         qr.make(fit=True)
         img = qr.make_image(fill_color="black", back_color="white")
-        buffer = BytesIO()
-        img.save(buffer, format="PNG")
+        buffer = io.BytesIO()
+        img.save(buffer, "PNG")
         buffer.seek(0)
         response = HttpResponse(buffer.getvalue(), content_type="image/png")
         response["Content-Disposition"] = f'inline; filename="qr-{link.token[:8]}.png"'
@@ -1898,7 +2054,7 @@ def public_link_preview(request, link_id):
     link = get_object_or_404(PublicFormLink, pk=link_id)
     if not request.user.is_superuser:
         company = get_user_company(request.user)
-        if not company or link.company_id != company.id:
+        if not company or link.company.pk != company.pk:
             raise PermissionDenied
     form = VisaApplicationForm()
     china_form = ChinaPersonalInformationForm()

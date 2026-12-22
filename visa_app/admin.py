@@ -120,9 +120,12 @@ class VisaCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(ApplicantProfile)
 class ApplicantProfileAdmin(admin.ModelAdmin):
-    list_display: ClassVar[list[str]] = ["name", "slug", "is_active"]
-    list_filter: ClassVar[list[str]] = ["is_active"]
-    search_fields: ClassVar[list[str]] = ["name"]
+    list_display: ClassVar[list[str]] = [
+        "name", "slug", "default_category", "is_active"
+    ]
+    list_filter: ClassVar[list[str]] = ["is_active", "default_category"]
+    search_fields: ClassVar[list[str]] = ["name", "slug"]
+    autocomplete_fields = ["default_category"]
 
 
 @admin.register(VisaType)

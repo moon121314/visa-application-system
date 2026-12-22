@@ -1,14 +1,18 @@
 (function () {
   "use strict";
+  // Public visa application translations
+  function t(key) {
+    const messages = window.APPLY_I18N?.messages || {};
+    return messages[key] || key;
+  }
 
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("applyForm");
     if (!form) return;
 
     const pathParts = window.location.pathname.split("/");
-    const companySlug = pathParts[2] || "";
-
     const wrapper = document.getElementById("appWrapper");
+    const companySlug = wrapper?.dataset.companySlug || pathParts[2] || "";
     const steps = form.querySelectorAll("section[data-step]");
     const stepPills = document.querySelectorAll("[data-step-marker]");
     const reviewStepNum = document.getElementById("reviewStepNum");
@@ -16,6 +20,7 @@
     const nextBtn = document.getElementById("nextBtn");
     const prevBtn = document.getElementById("prevBtn");
     const submitBtn = document.getElementById("submitBtn");
+    const previewModeNotice = document.getElementById("previewModeNotice");
 
     const profileInput = form.querySelector('input[name="profile"]');
     const countrySel = form.querySelector('[name="country"]');
@@ -63,6 +68,62 @@
 
     const showDocuments = !wrapper || wrapper.dataset.showDocs !== "false";
     const showChina = !wrapper || wrapper.dataset.showChina !== "false";
+
+    const draftKey = "visa_application_draft:" + companySlug + ":" + window.location.pathname;
+    const draftStatus = document.getElementById("draftStatus");
+    const clearDraftBtn = document.getElementById("clearDraftBtn");
+
+    function setDraftStatus(message) {
+      if (draftStatus) draftStatus.textContent = message;
+    }
+
+    function getDraftFields() {
+      return Array.from(form.elements).filter(function (element) {
+        const type = String(element.type || "").toLowerCase();
+        return element.name && type !== "file" && type !== "password" &&
+          type !== "submit" && type !== "button" && type !== "reset" &&
+          type !== "hidden" && element.name !== "csrfmiddlewaretoken" &&
+          !/otp/i.test(element.name) && !/otp/i.test(element.id || "");
+      });
+    }
+
+    function saveDraft() {
+      try {
+        const values = getDraftFields().map(function (element) {
+          const type = String(element.type || "").toLowerCase();
+          return {
+            name: element.name,
+            type: type,
+            value: type === "checkbox" || type === "radio" ? element.checked : element.value,
+          };
+        });
+        sessionStorage.setItem(draftKey, JSON.stringify({ values: values, savedAt: Date.now() }));
+        setDraftStatus("Progress saved in this browser.");
+      } catch (error) {
+        setDraftStatus("Progress could not be saved.");
+      }
+    }
+
+    function restoreDraft() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+        if (!saved || !Array.isArray(saved.values)) return;
+        const controls = getDraftFields();
+        saved.values.forEach(function (item) {
+          const element = controls.find(function (control) {
+            return control.name === item.name && String(control.type || "").toLowerCase() === item.type;
+          });
+          if (!element) return;
+          if (item.type === "checkbox" || item.type === "radio") element.checked = !!item.value;
+          else element.value = item.value == null ? "" : item.value;
+        });
+        setDraftStatus("Saved progress restored from this browser.");
+      } catch (error) {
+        sessionStorage.removeItem(draftKey);
+      }
+    }
+
+    restoreDraft();
 
     if (profileInput && !profileInput.value) {
       profileInput.value = sessionStorage.getItem("visa_profile") || "";
@@ -168,7 +229,7 @@
         const formData = new FormData();
         formData.append("file", file);
 
-        // CSRF now required — endpoint no longer csrf_exempt.
+        // CSRF is required for this endpoint.
         const csrfInput = form.querySelector('[name="csrfmiddlewaretoken"]');
         if (csrfInput) formData.append("csrfmiddlewaretoken", csrfInput.value);
 
@@ -184,9 +245,7 @@
             if (!result.ok || result.data.error) {
               ocrStatus.className =
                 "mt-3 text-sm font-medium text-red-600 bg-red-50 p-2 rounded border border-red-200";
-              ocrStatus.textContent =
-                "⚠️ " +
-                (result.data.error || "Failed to scan. Please try again.");
+              ocrStatus.textContent = "Error: " + (result.data.error || t("scanFailed"));
               return;
             }
             ocrData = result.data.data;
@@ -194,13 +253,12 @@
             applyOcrData(ocrData);
             ocrStatus.className =
               "mt-3 text-sm font-medium text-emerald-600 bg-emerald-50 p-2 rounded border border-emerald-200";
-            ocrStatus.textContent =
-              "✅ Passport scanned! Details have been auto-filled.";
+            ocrStatus.textContent = t("scanSuccess");
           })
           .catch((err) => {
             ocrStatus.className =
               "mt-3 text-sm font-medium text-red-600 bg-red-50 p-2 rounded border border-red-200";
-            ocrStatus.textContent = "Network error. Please try again.";
+            ocrStatus.textContent = t("networkError");
           });
       });
     }
@@ -237,6 +295,15 @@
         'class="w-full border rounded-lg px-3 py-2"></div>' +
         "</div>" +
         '<button type="button" class="remove-child mt-3 text-xs font-bold text-red-600 hover:underline">Remove</button>';
+
+      row.querySelectorAll("label").forEach(function (label, fieldIndex) {
+        const input = row.querySelectorAll("input")[fieldIndex];
+        if (!input) return;
+        const fieldId = input.name;
+        input.id = fieldId;
+        label.htmlFor = fieldId;
+      });
+      row.querySelector(".remove-child")?.setAttribute("aria-label", "Remove child");
 
       const dob = row.querySelector('[data-datepicker="true"]');
       if (dob && typeof flatpickr !== "undefined") {
@@ -400,27 +467,26 @@
 
     function validateRequiredContact() {
       const errors = [];
-      if (!getValue("full_name")) errors.push("Full Name is required.");
+      if (!getValue("full_name")) errors.push(t("fullNameRequired"));
       const phone = getValue("phone");
-      if (!phone) errors.push("Phone is required.");
-      else if (!isValidBDPhone(phone))
-        errors.push("Invalid Bangladesh phone number.");
+      if (!phone) errors.push(t("phoneRequired"));
+      else if (!isValidBDPhone(phone)) errors.push(t("invalidPhone"));
       const email = getValue("email");
-      if (email && !isValidEmail(email)) errors.push("Invalid Email.");
-      if (!getValue("gender")) errors.push("Gender is required.");
-      if (!getValue("date_of_birth")) errors.push("Date of Birth is required.");
+      if (email && !isValidEmail(email)) errors.push(t("invalidEmail"));
+      if (!getValue("gender")) errors.push(t("genderRequired"));
+      if (!getValue("date_of_birth")) errors.push(t("dobRequired"));
 
       const nid = getValue("national_id_number");
-      if (!nid) errors.push("National ID is required.");
+      if (!nid) errors.push(t("nidRequired"));
       else {
         const res = isValidBDNID(nid);
         if (!res.ok) errors.push("National ID " + res.msg + ".");
       }
 
       if (!getValue("passport_number"))
-        errors.push("Passport Number is required.");
-      if (!getValue("father_name")) errors.push("Father's Name is required.");
-      if (!getValue("mother_name")) errors.push("Mother's Name is required.");
+        errors.push(t("passportRequired"));
+      if (!getValue("father_name")) errors.push(t("fatherRequired"));
+      if (!getValue("mother_name")) errors.push(t("motherRequired"));
 
       const applicantDobStr = getValue("date_of_birth");
       const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000;
@@ -434,19 +500,23 @@
           if (!value) return;
           const parentTs = new Date(value).getTime();
           if (isNaN(parentTs) || isNaN(applicantTs)) return;
+
           if (parentTs >= applicantTs) {
-            errors.push(pair[1] + "'s DOB must be before applicant's DOB.");
+            errors.push(
+              t("parentDobBefore").replace("{name}", pair[1])
+            );
             return;
           }
-          if ((applicantTs - parentTs) / MS_PER_YEAR < 15)
+          if ((applicantTs - parentTs) / MS_PER_YEAR < 15) {
             errors.push(
-              pair[1] + " must be at least 15 years older than applicant.",
+              t("parentAgeDifference").replace("{name}", pair[1])
             );
+          }
         });
       }
 
       if (errors.length) {
-        alert("Please fix the following:\n\n" + errors.join("\n"));
+        alert(t("fixFollowing") + "\n\n" + errors.join("\n"));
         return false;
       }
       return true;
@@ -509,7 +579,10 @@
       if (submitBtn) {
         submitBtn.classList.toggle("hidden", step !== 6);
         submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Application";
+        submitBtn.textContent = t("submitApplication");
+      }
+      if (previewModeNotice) {
+        previewModeNotice.classList.toggle("hidden", step !== 6);
       }
 
       if (step === 3) {
@@ -614,7 +687,7 @@
         !countrySel.value
       ) {
         checklistBox.innerHTML =
-          '<p class="text-red-500 font-bold text-center py-6">⚠️ Please go back and select Profile and Country.</p>';
+          '<p class="text-red-500 font-bold text-center py-6">Please go back and select Profile and Country.</p>';
         return;
       }
 
@@ -696,20 +769,20 @@
                 "border border-slate-200 rounded-xl p-4 mb-3 bg-white hover:border-emerald-300 transition-colors";
               const title = document.createElement("div");
               title.className = "text-sm font-bold text-slate-800";
-              title.textContent = item.title || "Document";
+              title.textContent = item.title || t("document");
               const badge = document.createElement("span");
               badge.className =
                 "text-xs font-semibold px-2 py-0.5 rounded-full mt-1 inline-block";
 
               if (item.requirement_type === "mandatory") {
                 badge.className += " text-red-700 bg-red-100";
-                badge.textContent = "REQUIRED";
+                badge.textContent = t("required");
               } else if (item.requirement_type === "conditional") {
                 badge.className += " text-amber-700 bg-amber-100";
-                badge.textContent = "CONDITIONAL";
+                badge.textContent = t("conditional");
               } else {
                 badge.className += " text-slate-600 bg-slate-100";
-                badge.textContent = "OPTIONAL";
+                badge.textContent = t("optional");
               }
 
               const header = document.createElement("div");
@@ -722,7 +795,7 @@
                 const note = document.createElement("p");
                 note.className =
                   "text-xs font-medium text-emerald-600 bg-emerald-50 p-2 rounded-lg inline-block";
-                note.textContent = "✓ Filled in step 5";
+                note.textContent = "Filled in step 5";
                 row.appendChild(note);
               } else {
                 const input = document.createElement("input");
@@ -730,6 +803,7 @@
                 input.name = "file_" + item.id;
                 input.multiple = true;
                 input.accept = item.allowed_extensions || "";
+                input.setAttribute("aria-label", `${item.title || t("document")} file upload`);
                 input.className =
                   "w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 transition-all";
                 row.appendChild(input);
@@ -741,7 +815,7 @@
         })
         .catch(function (error) {
           checklistBox.innerHTML =
-            '<p class="text-red-600 font-bold text-center py-6">⚠️ Error: ' +
+            '<p class="text-red-600 font-bold text-center py-6">Error: ' +
             error.message +
             "</p>";
         });
@@ -760,25 +834,25 @@
           : null;
 
       const rows = [
-        ["PROFILE", selectedProfile ? selectedProfile.textContent.trim() : "—"],
-        ["COUNTRY", countryOption ? countryOption.text : "—"],
-        ["FULL NAME", data.get("full_name") || "—"],
-        ["PHONE", data.get("phone") || "—"],
-        ["EMAIL", data.get("email") || "—"],
-        ["GENDER", data.get("gender") || "—"],
-        ["DATE OF BIRTH", data.get("date_of_birth") || "—"],
-        ["NATIONAL ID", data.get("national_id_number") || "—"],
-        ["PASSPORT", data.get("passport_number") || "—"],
-        ["FATHER'S NAME", data.get("father_name") || "—"],
-        ["MOTHER'S NAME", data.get("mother_name") || "—"],
+        ["PROFILE", selectedProfile ? selectedProfile.textContent.trim() : "-"],
+        ["COUNTRY", countryOption ? countryOption.text : "-"],
+        ["FULL NAME", data.get("full_name") || "-"],
+        ["PHONE", data.get("phone") || "-"],
+        ["EMAIL", data.get("email") || "-"],
+        ["GENDER", data.get("gender") || "-"],
+        ["DATE OF BIRTH", data.get("date_of_birth") || "-"],
+        ["NATIONAL ID", data.get("national_id_number") || "-"],
+        ["PASSPORT", data.get("passport_number") || "-"],
+        ["FATHER'S NAME", data.get("father_name") || "-"],
+        ["MOTHER'S NAME", data.get("mother_name") || "-"],
       ];
 
       if (isChina()) {
         rows.push(["--- CHINA INFO ---", "---"]);
-        rows.push(["EMPLOYER", data.get("employer_name") || "—"]);
-        rows.push(["CITY TO STAY", data.get("city_to_stay") || "—"]);
-        rows.push(["ARRIVAL", data.get("arrival_date") || "—"]);
-        rows.push(["DEPARTURE", data.get("departure_date") || "—"]);
+        rows.push(["EMPLOYER", data.get("employer_name") || "-"]);
+        rows.push(["CITY TO STAY", data.get("city_to_stay") || "-"]);
+        rows.push(["ARRIVAL", data.get("arrival_date") || "-"]);
+        rows.push(["DEPARTURE", data.get("departure_date") || "-"]);
       }
 
       reviewPanel.innerHTML = "";
@@ -788,7 +862,7 @@
           const divider = document.createElement("div");
           divider.className =
             "font-bold text-emerald-800 text-center py-2 mt-4 border-t border-slate-200";
-          divider.textContent = "CHINA INFO";
+          divider.textContent = t("chinaInfo");
           reviewPanel.appendChild(divider);
           return;
         }
@@ -849,7 +923,7 @@
       if (!otpModal) return;
       const phone = getValue("phone");
       if (!isValidBDPhone(phone)) {
-        alert("Please enter a valid Bangladesh phone number.");
+        alert(t("validPhone"));
         return;
       }
       if (applicationSubmitting || otpSending) return;
@@ -865,7 +939,7 @@
       if (otpModalVerify) {
         otpModalVerify.classList.remove("hidden");
         otpModalVerify.disabled = true;
-        otpModalVerify.textContent = "Verify & Submit";
+        otpModalVerify.textContent = t("verifySubmit");
       }
       if (otpModalResend) {
         otpModalResend.classList.remove("hidden");
@@ -885,7 +959,7 @@
       if (otpModalInput) otpModalInput.value = "";
       if (submitBtn && !applicationSubmitting) {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Application";
+        submitBtn.textContent = t("submitApplication");
       }
     }
 
@@ -915,12 +989,12 @@
         .then((result) => {
           otpSending = false;
           if (!result.ok || result.data.error) {
-            showOtpMessage(result.data.error || "Could not send OTP.", true);
+            showOtpMessage(result.data.error || t("otpFaile"), true);
             if (otpModalResend) otpModalResend.disabled = false;
             return;
           }
           if (result.data.sms_sent)
-            showOtpMessage("OTP sent to your phone. Enter it below.", false);
+            showOtpMessage(t("otpSent"), false);
           else if (result.data.debug && result.data.otp) {
             var reason = result.data.sms_error
               ? " (gateway: " + result.data.sms_error + ")"
@@ -942,7 +1016,7 @@
         })
         .catch(() => {
           otpSending = false;
-          showOtpMessage("Network error. Please try again.", true);
+          showOtpMessage(t("networkError"), true);
           if (otpModalResend) otpModalResend.disabled = false;
         });
     }
@@ -952,7 +1026,7 @@
       const phone = getValue("phone");
       const otp = otpModalInput ? otpModalInput.value.trim() : "";
       if (!/^\d{6}$/.test(otp)) {
-        showOtpMessage("Please enter the complete 6-digit OTP.", true);
+        showOtpMessage(t("otpInvalid"), true);
         return;
       }
       if (!isValidBDPhone(phone)) {
@@ -963,7 +1037,7 @@
       otpVerifying = true;
       if (otpModalVerify) {
         otpModalVerify.disabled = true;
-        otpModalVerify.textContent = "VERIFYING...";
+        otpModalVerify.textContent = t("verifying");
       }
 
       const fd = new FormData();
@@ -982,19 +1056,19 @@
           otpVerifying = false;
           if (!result.ok || result.data.error) {
             showOtpMessage(
-              result.data.error || "OTP verification failed.",
+              result.data.error || t("otpVerificationFailed"),
               true,
             );
             if (otpModalVerify) {
               otpModalVerify.disabled = false;
-              otpModalVerify.textContent = "Verify & Submit";
+              otpModalVerify.textContent = t("verifySubmit");
             }
             return;
           }
           stopOtpCountdown();
           verifiedPhone = phone;
           showOtpMessage(
-            "Phone verified successfully. Submitting your application...",
+            t("otpVerified"),
             false,
           );
           submitApplication();
@@ -1007,7 +1081,7 @@
           );
           if (otpModalVerify) {
             otpModalVerify.disabled = false;
-            otpModalVerify.textContent = "Verify & Submit";
+            otpModalVerify.textContent = t("verifySubmit");
           }
         });
     }
@@ -1021,11 +1095,11 @@
       applicationSubmitting = true;
       if (otpModalVerify) {
         otpModalVerify.disabled = true;
-        otpModalVerify.textContent = "SUBMITTING...";
+        otpModalVerify.textContent = t("submitting");
       }
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "SUBMITTING...";
+        submitBtn.textContent = t("submitting");
       }
       HTMLFormElement.prototype.submit.call(form);
     }
@@ -1043,11 +1117,11 @@
     if (nextBtn) {
       nextBtn.addEventListener("click", function () {
         if (current === 1 && (!profileInput || !profileInput.value)) {
-          alert("Please select a profile.");
+          alert(t("selectProfile"));
           return;
         }
         if (current === 2 && (!countrySel || !countrySel.value)) {
-          alert("Please select a country.");
+          alert(t("selectCountry"));
           return;
         }
         if (current === 3 && !validateRequiredContact()) return;
@@ -1143,6 +1217,190 @@
       });
     }
 
+    // Preserve application fields when switching English/Bangla.
+    const languageStateKey =
+      "visa_form_language_state:" + window.location.pathname;
+    const languageRestoreKey = languageStateKey + ":restore";
+
+    function saveApplicationLanguageState() {
+      try {
+        const fields = [];
+        const indexes = Object.create(null);
+
+        Array.from(form.elements).forEach(function (element) {
+          const name = element.name;
+          if (!name) return;
+
+          const type = String(element.type || "").toLowerCase();
+
+          if (
+            type === "file" ||
+            type === "password" ||
+            type === "submit" ||
+            type === "button" ||
+            type === "reset" ||
+            name === "csrfmiddlewaretoken" ||
+            /otp/i.test(name) ||
+            /otp/i.test(element.id || "")
+          ) {
+            return;
+          }
+
+          const index = indexes[name] || 0;
+          indexes[name] = index + 1;
+
+          const record = {
+            name: name,
+            index: index,
+            type: type
+          };
+
+          if (type === "checkbox" || type === "radio") {
+            record.checked = element.checked;
+            record.value = element.value;
+          } else if (
+            element.tagName === "SELECT" &&
+            element.multiple
+          ) {
+            record.selectedValues = Array.from(element.options)
+              .filter(function (option) {
+                return option.selected;
+              })
+              .map(function (option) {
+                return option.value;
+              });
+          } else {
+            record.value = element.value;
+          }
+
+          fields.push(record);
+        });
+
+        sessionStorage.setItem(
+          languageStateKey,
+          JSON.stringify({ fields: fields })
+        );
+
+        sessionStorage.setItem(languageRestoreKey, "1");
+      } catch (error) {
+        console.warn("Could not preserve application form data:", error);
+      }
+    }
+
+    function restoreApplicationLanguageState() {
+      if (sessionStorage.getItem(languageRestoreKey) !== "1") return;
+
+      let savedState = null;
+
+      try {
+        const rawState = sessionStorage.getItem(languageStateKey);
+        if (rawState) savedState = JSON.parse(rawState);
+      } catch (error) {
+        console.warn("Could not read saved application form data:", error);
+      }
+
+      // Consume the one-time restoration flag.
+      sessionStorage.removeItem(languageRestoreKey);
+      sessionStorage.removeItem(languageStateKey);
+
+      if (!savedState || !Array.isArray(savedState.fields)) return;
+
+      function restoreRecord(record) {
+        const controls = Array.from(form.elements).filter(function (element) {
+          return element.name === record.name;
+        });
+
+        const element = controls[record.index];
+        if (!element) return;
+
+        const type = String(element.type || "").toLowerCase();
+
+        if (type === "checkbox" || type === "radio") {
+          element.checked = !!record.checked;
+        } else if (
+          element.tagName === "SELECT" &&
+          element.multiple
+        ) {
+          const selected = record.selectedValues || [];
+          Array.from(element.options).forEach(function (option) {
+            option.selected = selected.includes(option.value);
+          });
+        } else if (type !== "file") {
+          element.value = record.value == null ? "" : record.value;
+
+          if (element._flatpickr && record.value) {
+            element._flatpickr.setDate(record.value, false);
+          }
+        }
+      }
+
+      function restoreName(name) {
+        savedState.fields
+          .filter(function (record) {
+            return record.name === name;
+          })
+          .forEach(restoreRecord);
+      }
+
+      // Restore conditional selections before rebuilding their sections.
+      restoreName("marital_status");
+      restoreName("has_children");
+
+      syncChinaConditionalUI();
+
+      // Recreate the saved number of dynamic child rows.
+      let savedChildCount = 0;
+
+      savedState.fields.forEach(function (record) {
+        const match = /^child_name_(\d+)$/.exec(record.name);
+        if (match) {
+          savedChildCount = Math.max(
+            savedChildCount,
+            parseInt(match[1], 10) + 1
+          );
+        }
+      });
+
+      if (
+        isChina() &&
+        chinaHasChildren &&
+        chinaHasChildren.value === "yes" &&
+        childrenContainer
+      ) {
+        while (
+          childrenContainer.querySelectorAll(".child-row").length <
+          Math.max(savedChildCount, 1)
+        ) {
+          childrenContainer.appendChild(makeChildRow());
+        }
+      }
+
+      // Restore all ordinary fields, including spouse and child details.
+      savedState.fields.forEach(restoreRecord);
+    }
+
+    // Save synchronously before the language-switch navigation.
+    document
+      .querySelectorAll('a[href*="switch_language_redirect"]')
+      .forEach(function (link) {
+        link.addEventListener("click", saveApplicationLanguageState);
+      });
+
+    // Automatically preserve form data on field changes and page navigation.
+    form.addEventListener("input", saveApplicationLanguageState);
+    form.addEventListener("change", saveApplicationLanguageState);
+    window.addEventListener("pagehide", saveApplicationLanguageState);
+    form.addEventListener("input", saveDraft);
+    form.addEventListener("change", saveDraft);
+    window.addEventListener("pagehide", saveDraft);
+    if (clearDraftBtn) {
+      clearDraftBtn.addEventListener("click", function () {
+        sessionStorage.removeItem(draftKey);
+        window.location.reload();
+      });
+    }
+    // Restore only after a language-switch reload, not an ordinary refresh.
+    restoreApplicationLanguageState();
     let initialStep = 1;
     if (hasErrors) initialStep = 3;
     else {

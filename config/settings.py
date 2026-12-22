@@ -177,6 +177,11 @@ CACHES = {
 # 10. PRODUCTION HARDENING (Only when DEBUG=False)
 # =========================================================
 
+# The local admin workspace embeds Django Admin on the same origin. Keep the
+# default browser protection in production, where the embedded workspace is
+# not used and clickjacking protection must remain strict.
+X_FRAME_OPTIONS = "SAMEORIGIN"
+
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True

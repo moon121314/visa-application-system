@@ -9,3 +9,4 @@ pdf2image
 gunicorn
 dj-database-url
 whitenoise
+qrcode[pil]>=7.4

@@ -1,99 +1,189 @@
-{% extends "base.html" %} {% load i18n %} {% block title %}Welcome to the Visa
-Portal{% endblock %} {% block content %}
-<!-- 
-  CONCEPT: Layout Centering
-  We use `min-h-[75vh]` to ensure this page takes up most of the screen height,
-  and `flex items-center justify-center` to perfectly center the white card.
--->
-<div class="min-h-[75vh] flex flex-col items-center justify-center px-4">
-  <!-- The White Card Container -->
-  <div
-    class="max-w-2xl w-full bg-white p-10 md:p-14 rounded-3xl shadow-2xl border border-slate-100 text-center relative overflow-hidden"
-  >
-    <!-- Decorative Background Element (Subtle) -->
-    <div
-      class="absolute -top-20 -right-20 w-40 h-40 bg-emerald-50 rounded-full opacity-50 blur-2xl"
-    ></div>
-    <div
-      class="absolute -bottom-20 -left-20 w-40 h-40 bg-emerald-50 rounded-full opacity-50 blur-2xl"
-    ></div>
+{% extends "base.html" %}
+{% load i18n static %}
 
-    <!-- Logo Icon -->
-    <div
-      class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner"
-    >
-      <svg
-        class="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-        ></path>
-      </svg>
-    </div>
+{% block title %}{% trans "Visa Application Portal" %}{% endblock %}
 
-    <!-- Headings -->
-    <h1 class="text-3xl font-bold text-slate-800 mb-4 tracking-tight">
-      Welcome to the Visa Portal
-    </h1>
+{% block extra_head %}
+<style>
+    .public-hero {
+        background-image: url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop');
+        background-position: center;
+        background-size: cover;
+        background-attachment: fixed;
+    }
 
-    <!-- Explanatory Text -->
-    <p class="text-slate-500 mb-10 leading-relaxed text-sm md:text-base">
-      This platform is a secure, white-label portal used by registered visa
-      agencies.
-      <br /><br />
-      To apply for a visa or track an existing application, please use the
-      specific application link provided to you by your travel agency. If you do
-      not have a link, please contact your agency directly.
-    </p>
+    .public-hero-overlay {
+        background: linear-gradient(to right, rgba(6, 78, 59, 0.88), rgba(15, 23, 42, 0.58));
+    }
 
-    <!-- Action Buttons -->
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-      {% if company %}
-      <a
-        href="{% url 'visa_apply' company.slug %}"
-        class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 shadow-lg flex items-center justify-center gap-2"
-      >
-        Apply for Visa
-      </a>
-      <a
-        href="{% url 'track_application' company.slug %}"
-        class="w-full sm:w-auto border border-slate-300 hover:border-slate-400 text-slate-700 font-semibold py-3 px-8 rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
-      >
-        Check Application Status
-      </a>
-      {% endif %}
-      <!-- Staff Login Button -->
-      <a
-        href="{% url 'admin_login' %}"
-        class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-700/30 flex items-center justify-center gap-2"
-      >
-        <svg
-          class="w-5 h-5"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
-          ></path>
-        </svg>
-        Staff Login
-      </a>
-    </div>
+    .public-section-shell {
+        width: min(100% - 3rem, 1152px);
+        margin-inline: auto;
+    }
 
-    <!-- Footer Note -->
-    <p class="mt-8 text-xs text-slate-400">
-      Protected by secure OTP verification and data encryption.
-    </p>
-  </div>
+    @media (max-width: 640px) {
+        .public-hero {
+            background-attachment: scroll;
+        }
+
+        .public-section-shell {
+            width: min(100% - 2rem, 1152px);
+        }
+    }
+
+    body:has(.public-hero) > main {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="normal-case bg-gray-50 text-gray-900">
+
+    <!-- HERO: FULL BACKGROUND IMAGE -->
+    <section class="public-hero relative isolate flex min-h-[450px] items-center overflow-hidden sm:min-h-[520px]">
+
+        <!-- Same Emerald overlay used by the application and tracking pages. -->
+        <div class="public-hero-overlay absolute inset-0 -z-10"></div>
+
+        <div class="public-section-shell relative py-14 sm:py-16">
+            <div class="max-w-[650px]">
+
+                <div class="mb-8 flex items-center gap-3">
+                    <span class="h-px w-10 bg-emerald-400"></span>
+                    <span class="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-200">
+                        {% trans "Visa Application Portal" %}
+                    </span>
+                </div>
+
+                <h1 class="max-w-[620px] text-4xl font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-5xl lg:text-[4.25rem]">
+                    {% trans "Your journey begins with the right guidance." %}
+                </h1>
+
+                <p class="mt-7 max-w-[540px] text-base leading-8 text-emerald-100 sm:text-lg">
+                    {% trans "A dedicated platform for applicants working with registered visa agencies. Submit your application and follow its progress through the secure link provided by your agency." %}
+                </p>
+
+                <div class="mt-10 flex flex-wrap items-center gap-4">
+                    {% if company %}
+                    <a
+                        href="{% url 'visa_apply' company.slug %}"
+                        class="inline-flex min-h-[52px] items-center gap-4 border border-emerald-100 bg-emerald-50 px-7 text-sm font-semibold text-emerald-900 transition-colors duration-200 hover:border-white hover:bg-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-emerald-900"
+                    >
+                        {% trans "Start Application" %}
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                    <a
+                        href="{% url 'track_application' company.slug %}"
+                        class="inline-flex min-h-[52px] items-center border border-emerald-100 px-6 text-sm font-semibold text-white transition-colors duration-200 hover:border-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-emerald-900"
+                    >
+                        {% trans "Check Status" %}
+                    </a>
+                    {% else %}
+                    <a
+                        href="{% url 'admin_login' %}"
+                        class="inline-flex min-h-[52px] items-center gap-4 border border-emerald-100 bg-emerald-50 px-7 text-sm font-semibold text-emerald-900 transition-colors duration-200 hover:border-white hover:bg-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-emerald-900"
+                    >
+                        {% trans "Staff Login" %}
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                    {% endif %}
+
+                    <span class="text-sm text-emerald-100">
+                        {% if company %}{% trans "Secure access for applicants" %}{% else %}{% trans "For authorized agency staff" %}{% endif %}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Restrained bottom accent -->
+        <div class="absolute bottom-0 left-0 h-[3px] w-28 bg-emerald-400"></div>
+    </section>
+
+
+    <!-- APPLICATION PROCESS -->
+    <section class="py-12 sm:py-16">
+        <div class="public-section-shell">
+
+        <div class="mb-9 max-w-2xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
+                {% trans "How it works" %}
+            </p>
+
+            <h2 class="mt-4 text-3xl font-semibold leading-tight tracking-tight text-emerald-900 sm:text-4xl">
+                {% trans "A straightforward application process." %}
+            </h2>
+
+            <p class="mt-5 max-w-xl text-base leading-8 text-gray-600">
+                {% trans "Your visa agency provides access and guides you through each stage of your application." %}
+            </p>
+        </div>
+
+        <div class="grid border-y border-gray-200 md:grid-cols-3">
+
+            <article class="py-9 md:pr-9">
+                <p class="text-xs font-semibold tracking-[0.16em] text-emerald-700">01</p>
+                <h3 class="mt-5 text-xl font-semibold text-gray-800">
+                    {% trans "Get your agency link" %}
+                </h3>
+                <p class="mt-4 text-sm leading-7 text-gray-600">
+                    {% trans "Contact your visa agency and request its official application link. This connects you to the correct agency and application process." %}
+                </p>
+            </article>
+
+            <article class="border-t border-gray-200 py-9 md:border-l md:border-t-0 md:px-9">
+                <p class="text-xs font-semibold tracking-[0.16em] text-emerald-700">02</p>
+                <h3 class="mt-5 text-xl font-semibold text-gray-800">
+                    {% trans "Complete your application" %}
+                </h3>
+                <p class="mt-4 text-sm leading-7 text-gray-600">
+                    {% trans "Open your agency's link, select the appropriate applicant profile, provide your information, and submit the required documents." %}
+                </p>
+            </article>
+
+            <article class="border-t border-gray-200 py-9 md:border-l md:border-t-0 md:pl-9">
+                <p class="text-xs font-semibold tracking-[0.16em] text-emerald-700">03</p>
+                <h3 class="mt-5 text-xl font-semibold text-gray-800">
+                    {% trans "Track your application" %}
+                </h3>
+                <p class="mt-4 text-sm leading-7 text-gray-600">
+                    {% trans "Follow the tracking instructions supplied by your agency to check the progress of your existing application." %}
+                </p>
+            </article>
+
+        </div>
+        </div>
+    </section>
+
+
+    <!-- AGENCY ACCESS INFORMATION -->
+    <section class="mb-7">
+        <div class="public-section-shell border-l-[3px] border-emerald-500 bg-emerald-50 px-7 py-7 sm:px-10 sm:py-8">
+
+        <div class="max-w-3xl">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                {% trans "Application access" %}
+            </p>
+
+            <h2 class="mt-3 text-2xl font-semibold tracking-tight text-gray-800">
+                {% trans "Don't have an application link?" %}
+            </h2>
+
+            <p class="mt-4 text-sm leading-7 text-gray-600">
+                {% trans "Please contact your visa agency directly. Each agency manages its own application process, document requirements, and applicant access." %}
+            </p>
+        </div>
+
+        </div>
+    </section>
+
 </div>
 {% endblock %}

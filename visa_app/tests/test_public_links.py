@@ -105,17 +105,17 @@ class PublicLinkTest(TestCase):
 
     # ---------- Backward compat ----------
 
-    def test_apply_slug_redirects_to_f_token(self):
+    def test_apply_slug_keeps_meaningful_url_and_uses_default_link(self):
         self.company_a.default_public_link = self.link_a
         self.company_a.save()
         response = self.client.get(f"/apply/{self.company_a.slug}/", follow=False)
-        self.assertEqual(response.status_code, 302)
-        self.assertIn(f"/f/{self.link_a.token}/", response["Location"])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["company"].id, self.company_a.id)
+        self.assertEqual(response.context["public_link"].id, self.link_a.id)
 
     def test_apply_and_track_slug_pages_require_active_company(self):
         response = self.client.get(f"/apply/{self.company_a.slug}/", follow=False)
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/f/", response["Location"])
+        self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.get(f"/apply/{self.company_a.slug}/track/").status_code, 200)
 
         self.company_a.status = "suspended"

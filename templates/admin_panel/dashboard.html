@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -6,94 +7,127 @@
 
 {% block content %}
 
-{# ═══════════════════════════════════════════════════════════ #}
-{# PUBLIC LINK CARD — agency-scoped client URL              #}
-{# ═══════════════════════════════════════════════════════════ #}
 {% if company.default_public_link %}
-<section class="mb-6 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-5 shadow-sm">
-  <div class="flex items-start justify-between gap-4 flex-wrap">
-    <div class="flex-1 min-w-0">
-      <h3 class="font-bold text-emerald-900 mb-1 flex items-center gap-2">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-        </svg>
-        {{ company.name }}'s Unique Client Link
-      </h3>
-      <p class="text-sm text-emerald-700 mb-3">
-        This link is <strong>exclusive to {{ company.name }}</strong>. Share it with your clients — every application submitted through it goes directly to your agency and appears only in your dashboard.
-      </p>
-      <div class="flex flex-wrap items-center gap-2">
-        <input type="text"
-               readonly
-               value="{{ request.scheme }}://{{ request.get_host }}/f/{{ company.default_public_link.token }}/"
-               id="publicLinkInput"
-               onclick="this.select()"
-               class="flex-1 min-w-[280px] px-3 py-2 border border-emerald-300 rounded-lg bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-emerald-400" />
-        <button type="button"
-                onclick="var el=document.getElementById('publicLinkInput'); el.select(); navigator.clipboard.writeText(el.value).then(function(){ var b=document.getElementById('copyBtn'); var o=b.textContent; b.textContent='✓ Copied!'; setTimeout(function(){b.textContent=o;},1500); });"
-                id="copyBtn"
-                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition-colors">
-          Copy Link
-        </button>
-        <a href="{% url 'public_link_qr' company.default_public_link.id %}"
-           class="px-4 py-2 bg-white border border-emerald-300 text-emerald-700 text-sm font-semibold rounded-lg hover:bg-emerald-50 transition-colors">
-          QR Code
-        </a>
-        <a href="{% url 'public_link_preview' company.default_public_link.id %}"
-           target="_blank"
-           class="px-4 py-2 bg-white border border-emerald-300 text-emerald-700 text-sm font-semibold rounded-lg hover:bg-emerald-50 transition-colors">
-          Preview
-        </a>
-        <a href="{% url 'manage_public_links' %}"
-           class="px-4 py-2 bg-white border border-emerald-300 text-emerald-700 text-sm font-semibold rounded-lg hover:bg-emerald-50 transition-colors">
-          Manage All
-        </a>
-      </div>
-      <p class="text-xs text-emerald-600 mt-2">
-        Submissions via this link: <strong>{{ company.default_public_link.submission_count }}</strong>
-        {% if company.default_public_link.expires_at %}
-          · Expires {{ company.default_public_link.expires_at|date:"Y-m-d H:i" }}
-        {% else %}
-          · No expiry
-        {% endif %}
-      </p>
-    </div>
-  </div>
+<section class="mb-7 overflow-hidden rounded-xl border border-emerald-200 bg-[#f8faf7] shadow-sm">
+    <div class="border-l-4 border-emerald-800 p-5 md:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-5">
+            <div class="min-w-0 flex-1">
+                <div class="mb-3 flex items-center gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-900 text-white">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                  d="M13.5 10.5L10.5 13.5M8.5 15.5l-1 1a3.536 3.536 0 01-5-5l4-4a3.536 3.536 0 015 0M15.5 8.5l1-1a3.536 3.536 0 015 5l-4 4a3.536 3.536 0 01-5 0"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
+                            Client Access
+                        </p>
+                        <h3 class="text-lg font-bold text-slate-900">
+                            Agency Application Link
+                        </h3>
+                    </div>
+                </div>
 
-  {% with all_links=company.public_links.all %}
-  {% if all_links|length > 1 %}
-  <details class="mt-4 text-xs text-emerald-800">
-    <summary class="cursor-pointer font-semibold select-none">
-      All active links ({{ all_links|length }} total)
-    </summary>
-    <ul class="mt-2 space-y-1.5">
-      {% for link in all_links %}
-        {% if link.is_active %}
-        <li class="flex items-center gap-2 flex-wrap">
-          <code class="bg-white border border-emerald-200 px-2 py-0.5 rounded text-emerald-700 text-[11px]">/f/{{ link.token }}/</code>
-          <span class="text-slate-600">— {{ link.title }} · {{ link.submission_count }} submission{{ link.submission_count|pluralize }}</span>
-        </li>
+                <p class="mb-4 max-w-3xl text-sm leading-6 text-slate-600">
+                    This application link is exclusive to
+                    <strong class="font-semibold text-slate-900">{{ company.name }}</strong>.
+                    Share it with your clients so their applications are submitted directly
+                    to your agency and appear in your dashboard.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <input
+                        type="text"
+                        readonly
+                        value="{{ request.scheme }}://{{ request.get_host }}/f/{{ company.default_public_link.token }}/"
+                        id="publicLinkInput"
+                        onclick="this.select()"
+                        aria-label="Agency application link"
+                        class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-mono text-xs text-slate-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                    />
+
+                    <button
+                        type="button"
+                        id="copyBtn"
+                        aria-live="polite"
+                        class="rounded-lg bg-emerald-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+                    >
+                        Copy Link
+                    </button>
+
+                    <a
+                        href="{% url 'public_link_qr' company.default_public_link.id %}"
+                        class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-700 hover:bg-emerald-50 hover:text-emerald-900"
+                    >
+                        QR Code
+                    </a>
+
+                    <a
+                        href="{% url 'public_link_preview' company.default_public_link.id %}"
+                        target="_blank"
+                        class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-700 hover:bg-emerald-50 hover:text-emerald-900"
+                    >
+                        Preview
+                    </a>
+
+                    <a
+                        href="{% url 'manage_public_links' %}"
+                        class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-emerald-700 hover:bg-emerald-50 hover:text-emerald-900"
+                    >
+                        Manage Links
+                    </a>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+                    <span>
+                        Submissions:
+                        <strong class="font-semibold text-slate-800">{{ company.default_public_link.submission_count }}</strong>
+                    </span>
+
+                    {% if company.default_public_link.expires_at %}
+                    <span>
+                        Expires:
+                        <strong class="font-semibold text-slate-700">{{ company.default_public_link.expires_at|date:"Y-m-d H:i" }}</strong>
+                    </span>
+                    {% else %}
+                    <span>No expiry date</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% with all_links=company.public_links.all %}
+        {% if all_links|length > 1 %}
+        <details class="mt-5 border-t border-emerald-100 pt-4 text-sm">
+            <summary class="cursor-pointer font-semibold text-emerald-900 hover:text-emerald-700">
+                View all active links ({{ all_links|length }} total)
+            </summary>
+
+            <ul class="mt-3 space-y-2">
+                {% for link in all_links %}
+                    {% if link.is_active %}
+                    <li class="flex flex-wrap items-center gap-3">
+                        <code class="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700">
+                            /f/{{ link.token }}/
+                        </code>
+                        <span class="text-xs text-slate-600">
+                            {{ link.title }} &middot;
+                            {{ link.submission_count }}
+                            submission{{ link.submission_count|pluralize }}
+                        </span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </details>
         {% endif %}
-      {% endfor %}
-    </ul>
-  </details>
-  {% endif %}
-  {% endwith %}
+        {% endwith %}
+    </div>
 </section>
 {% endif %}
 
-{# ═══════════════════════════════════════════════════════════ #}
-{# METRICS GRID                                              #}
-{# ═══════════════════════════════════════════════════════════ #}
-<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total</span>
-      <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-    </div>
-    <div class="text-3xl font-bold text-slate-800">{{ metrics.total }}</div>
-  </div>
 
   <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
     <div class="flex items-center justify-between mb-1">
@@ -102,108 +136,209 @@
     </div>
     <div class="text-3xl font-bold text-emerald-700">{{ metrics.submitted }}</div>
   </div>
+<div class="mb-7 grid grid-cols-2 gap-4 md:grid-cols-4">
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Under Review</span>
-      <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-slate-500 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Applications</span>
+            <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M9 12h6m-6 4h6M9 8h6m2-5H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-slate-900">{{ metrics.total }}</div>
+        <p class="mt-1 text-xs text-slate-500">All applications</p>
     </div>
-    <div class="text-3xl font-bold text-amber-700">{{ metrics.under_review }}</div>
-  </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Needs Action</span>
-      <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-blue-600 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Submitted</span>
+            <svg class="h-5 w-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-blue-800">{{ metrics.submitted }}</div>
+        <p class="mt-1 text-xs text-slate-500">Awaiting review</p>
     </div>
-    <div class="text-3xl font-bold text-orange-700">{{ metrics.needs_action }}</div>
-  </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Approved</span>
-      <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-amber-500 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Under Review</span>
+            <svg class="h-5 w-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-amber-800">{{ metrics.under_review }}</div>
+        <p class="mt-1 text-xs text-slate-500">Currently being reviewed</p>
     </div>
-    <div class="text-3xl font-bold text-emerald-700">{{ metrics.approved }}</div>
-  </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-red-600">Rejected</span>
-      <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-rose-600 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Needs Action</span>
+            <svg class="h-5 w-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M12 9v3m0 4h.01M10.3 3.9L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3l-7.5-13.1a2 2 0 00-3.4 0z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-rose-800">{{ metrics.needs_action }}</div>
+        <p class="mt-1 text-xs text-slate-500">Requires attention</p>
     </div>
-    <div class="text-3xl font-bold text-red-700">{{ metrics.rejected }}</div>
-  </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Archived</span>
-      <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-emerald-700 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Approved</span>
+            <svg class="h-5 w-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M9 12l2 2 4-4m-8-5.5a3 3 0 003-1 3 3 0 014 0 3 3 0 003 1 3 3 0 012 3 3 3 0 001 3 3 3 0 000 4 3 3 0 00-1 3 3 3 0 00-3 1 3 3 0 00-4 0 3 3 0 00-3-1 3 3 0 00-2-3 3 3 0 000-4 3 3 0 00-1-3 3 3 0 012-3z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-emerald-800">{{ metrics.approved }}</div>
+        <p class="mt-1 text-xs text-slate-500">Successfully approved</p>
     </div>
-    <div class="text-3xl font-bold text-slate-700">{{ metrics.archived }}</div>
-  </div>
 
-  <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-    <div class="flex items-center justify-between mb-1">
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Documents</span>
-      <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-rose-800 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-800">Rejected</span>
+            <svg class="h-5 w-5 text-rose-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M10 10l4 4m0-4l-4 4m11-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-rose-900">{{ metrics.rejected }}</div>
+        <p class="mt-1 text-xs text-slate-500">Not approved</p>
     </div>
-    <div class="text-3xl font-bold text-slate-700">{{ metrics.total_documents }}</div>
-  </div>
+
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-slate-500 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Archived</span>
+            <svg class="h-5 w-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M4 7h16M5 7l1 13h12l1-13M9 7V4h6v3m-5 4v5m4-5v5"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-slate-800">{{ metrics.archived }}</div>
+        <p class="mt-1 text-xs text-slate-500">Archived records</p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 border-t-2 border-t-emerald-900 bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Documents</span>
+            <svg class="h-5 w-5 text-emerald-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+            </svg>
+        </div>
+        <div class="text-3xl font-bold tracking-tight text-slate-800">{{ metrics.total_documents }}</div>
+        <p class="mt-1 text-xs text-slate-500">Uploaded documents</p>
+    </div>
 
 </div>
 
-{# ═══════════════════════════════════════════════════════════ #}
-{# FILTERS                                                   #}
-{# ═══════════════════════════════════════════════════════════ #}
-<form method="get" class="bg-white border border-slate-200 rounded-xl p-4 mb-6 shadow-sm">
-  <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-    <div class="md:col-span-2">
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Search</label>
-      <input type="text" name="q" value="{{ filters.q }}" placeholder="Application #, name, phone, email…"
-             class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100">
+
+<form method="get" class="mb-7 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
+        <svg class="h-5 w-5 text-emerald-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M4 6h16M7 12h10m-7 6h4"/>
+        </svg>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800">
+            Find Applications
+        </h3>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
-      <select name="status" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500">
-        <option value="">All</option>
-        {% for value, label in status_choices %}
-          <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
+        <div class="md:col-span-2">
+            <label for="dashboard-search" class="mb-1.5 block text-xs font-semibold text-slate-600">
+                Search
+            </label>
+            <input
+                id="dashboard-search"
+                type="text"
+                name="q"
+                value="{{ filters.q }}"
+                placeholder="Application number, name, phone or email..."
+                class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            >
+        </div>
+
+        <div>
+            <label for="dashboard-status" class="mb-1.5 block text-xs font-semibold text-slate-600">
+                Status
+            </label>
+            <select
+                id="dashboard-status"
+                name="status"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            >
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="dashboard-country" class="mb-1.5 block text-xs font-semibold text-slate-600">
+                Country
+            </label>
+            <select
+                id="dashboard-country"
+                name="country"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            >
+                <option value="">All Countries</option>
+                {% for c in countries %}
+                    <option value="{{ c.id }}" {% if filters.country == c.id|stringformat:"s" %}selected{% endif %}>
+                        {{ c.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label for="dashboard-profile" class="mb-1.5 block text-xs font-semibold text-slate-600">
+                Profile
+            </label>
+            <select
+                id="dashboard-profile"
+                name="profile"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            >
+                <option value="">All Profiles</option>
+                {% for p in profiles %}
+                    <option value="{{ p.id }}" {% if filters.profile == p.id|stringformat:"s" %}selected{% endif %}>
+                        {{ p.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Country</label>
-      <select name="country" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500">
-        <option value="">All</option>
-        {% for c in countries %}
-          <option value="{{ c.id }}" {% if filters.country == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
-        {% endfor %}
-      </select>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+        <button
+            type="submit"
+            class="rounded-lg bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+        >
+            Apply Filters
+        </button>
+
+        <a
+            href="{% url 'agency_dashboard' %}"
+            class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+        >
+            Clear Filters
+        </a>
     </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Profile</label>
-      <select name="profile" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500">
-        <option value="">All</option>
-        {% for p in profiles %}
-          <option value="{{ p.id }}" {% if filters.profile == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-  </div>
-  <div class="flex gap-2 mt-3">
-    <button type="submit" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-lg transition-colors">
-      Apply Filters
-    </button>
-    <a href="{% url 'agency_dashboard' %}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-lg transition-colors">
-      Clear
-    </a>
-  </div>
 </form>
 
 {# ═══════════════════════════════════════════════════════════ #}
 {# APPLICATIONS TABLE                                        #}
 {# ═══════════════════════════════════════════════════════════ #}
+{% if false %}
 <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
   <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
     <h3 class="text-lg font-bold text-slate-800">Recent Applications</h3>
@@ -279,5 +414,195 @@
     </table>
   </div>
 </div>
+
+
+
+{% endif %}
+
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <div>
+            <h3 class="text-base font-bold text-slate-900">
+                Recent Applications
+            </h3>
+            <p class="mt-1 text-xs text-slate-500">
+                The latest applications received by your agency
+            </p>
+        </div>
+
+        <a
+            href="{% url 'application_list' %}"
+            class="inline-flex items-center gap-2 rounded-lg border border-emerald-800 px-3.5 py-2 text-sm font-semibold text-emerald-900 transition-colors hover:bg-emerald-900 hover:text-white"
+        >
+            View All Applications
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M5 12h14m-6-6l6 6-6 6"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-600">
+                <tr>
+                    <th class="whitespace-nowrap px-5 py-3 font-semibold">Reference</th>
+                    <th class="whitespace-nowrap px-5 py-3 font-semibold">Applicant</th>
+                    <th class="whitespace-nowrap px-5 py-3 font-semibold">Profile</th>
+                    <th class="whitespace-nowrap px-5 py-3 font-semibold">Destination</th>
+                    <th class="whitespace-nowrap px-5 py-3 font-semibold">Status</th>
+                    <th class="whitespace-nowrap px-5 py-3 font-semibold">Submitted</th>
+                    <th class="whitespace-nowrap px-5 py-3 text-right font-semibold">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-slate-100">
+                {% for app in applications %}
+                <tr class="transition-colors hover:bg-[#f8faf7]">
+                    <td class="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-slate-700">
+                        {{ app.application_number }}
+                    </td>
+
+                    <td class="px-5 py-4">
+                        <div class="font-semibold text-slate-900">
+                            {{ app.full_name }}
+                        </div>
+                        <div class="mt-1 text-xs text-slate-500">
+                            {{ app.phone }}
+                        </div>
+                    </td>
+
+                    <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-600">
+                        {{ app.profile.name }}
+                    </td>
+
+                    <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-600">
+                        {{ app.country.name }}
+                    </td>
+
+                    <td class="whitespace-nowrap px-5 py-4">
+                        {% if app.status == "submitted" %}
+                            <span class="inline-flex rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                                Submitted
+                            </span>
+                        {% elif app.status == "under_review" %}
+                            <span class="inline-flex rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                                Under Review
+                            </span>
+                        {% elif app.status == "needs_action" %}
+                            <span class="inline-flex rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800">
+                                Needs Action
+                            </span>
+                        {% elif app.status == "approved" %}
+                            <span class="inline-flex rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                                Approved
+                            </span>
+                        {% elif app.status == "rejected" %}
+                            <span class="inline-flex rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800">
+                                Rejected
+                            </span>
+                        {% elif app.status == "archived" %}
+                            <span class="inline-flex rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                                Archived
+                            </span>
+                        {% else %}
+                            <span class="inline-flex rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                                {{ app.get_status_display }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">
+                        {{ app.submitted_at|date:"Y-m-d H:i" }}
+                    </td>
+
+                    <td class="whitespace-nowrap px-5 py-4 text-right">
+                        <div class="inline-flex items-center justify-end gap-1.5">
+                            <a
+                                href="{% url 'visa_application_detail' app.id %}"
+                                class="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100"
+                            >
+                                View
+                            </a>
+
+                            <a
+                                href="{% url 'application_print' app.id %}"
+                                target="_blank"
+                                class="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                            >
+                                Print
+                            </a>
+
+                            {% if app.documents.exists %}
+                            <a
+                                href="{% url 'download_all_documents' app.id %}"
+                                class="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                            >
+                                ZIP
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-5 py-14 text-center">
+                        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                      d="M8 7h8m-8 4h8m-8 4h5m-8 5h14a2 2 0 002-2V6a2 2 0 00-2-2H7L5 6v12a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+
+                        <p class="mt-3 text-sm font-semibold text-slate-800">
+                            No applications found
+                        </p>
+
+                        <p class="mt-1 text-xs text-slate-500">
+                            Applications matching your current filters will appear here.
+                        </p>
+
+                        {% if company.default_public_link %}
+                        <p class="mt-3 text-sm text-slate-600">
+                            Share your
+                            <a
+                                href="{% url 'manage_public_links' %}"
+                                class="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-600"
+                            >
+                                agency application link
+                            </a>
+                            with clients to start receiving applications.
+                        </p>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+    document.getElementById('copyBtn')?.addEventListener('click', async () => {
+        const input = document.getElementById('publicLinkInput');
+        const button = document.getElementById('copyBtn');
+        if (!input || !button) return;
+
+        input.select();
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(input.value);
+            } else {
+                document.execCommand('copy');
+            }
+            const original = button.textContent;
+            button.textContent = 'Copied!';
+            window.setTimeout(() => { button.textContent = original; }, 1500);
+        } catch (error) {
+            button.textContent = 'Copy failed';
+        }
+    });
+</script>
 
 {% endblock %}

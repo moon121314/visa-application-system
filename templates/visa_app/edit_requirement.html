@@ -1,3 +1,4 @@
+
 {% extends "admin_panel/base_admin.html" %}
 {% load i18n %}
 
@@ -5,106 +6,751 @@
 {% block page_title %}{% if is_edit %}Edit{% else %}Add{% endif %} Requirement{% endblock %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <div class="mb-6 flex items-center gap-3">
-        <a href="{% url 'manage_checklist' %}" class="p-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
+
+<style>
+    .requirement-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding-bottom: 30px;
+        color: #26332c;
+    }
+
+    .requirement-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 23px;
+    }
+
+    .requirement-back {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid #dce3dd;
+        background: #ffffff;
+        color: #526c60;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .requirement-back:hover {
+        border-color: #173d32;
+        background: #edf2ef;
+        color: #173d32;
+    }
+
+    .requirement-eyebrow {
+        margin-bottom: 5px;
+        color: #873d48;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .requirement-title {
+        margin: 0;
+        color: #173d32;
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .requirement-subtitle {
+        margin-top: 6px;
+        color: #778078;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .requirement-form {
+        padding: 27px;
+        border: 1px solid #e0e6e0;
+        background: #ffffff;
+        box-shadow: 0 4px 18px rgba(23, 61, 50, 0.04);
+    }
+
+    .requirement-section {
+        margin-bottom: 27px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #e8ece8;
+    }
+
+    .requirement-section:last-of-type {
+        margin-bottom: 0;
+        padding-bottom: 10px;
+        border-bottom: 0;
+    }
+
+    .requirement-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 19px;
+    }
+
+    .requirement-section-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 29px;
+        height: 29px;
+        flex-shrink: 0;
+        background: #edf2ef;
+        color: #173d32;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .requirement-section-title {
+        margin: 0;
+        color: #173d32;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .requirement-section-description {
+        margin-top: 3px;
+        color: #89918b;
+        font-size: 11px;
+    }
+
+    .requirement-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 19px 22px;
+    }
+
+    .requirement-field {
+        min-width: 0;
+    }
+
+    .requirement-field-full {
+        grid-column: 1 / -1;
+    }
+
+    .requirement-field > label {
+        display: block;
+        margin-bottom: 7px;
+        color: #526057;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .requirement-field input:not([type="checkbox"]):not([type="radio"]),
+    .requirement-field select,
+    .requirement-field textarea {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 11px;
+        border: 1px solid #d8dfd9;
+        border-radius: 2px;
+        background: #ffffff;
+        color: #29362e;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+        box-shadow: none;
+    }
+
+    .requirement-field textarea {
+        min-height: 95px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .requirement-field input:focus,
+    .requirement-field select:focus,
+    .requirement-field textarea:focus {
+        border-color: #173d32;
+        box-shadow: 0 0 0 3px rgba(23, 61, 50, 0.07);
+    }
+
+    .requirement-field input[type="checkbox"],
+    .requirement-field input[type="radio"] {
+        accent-color: #173d32;
+    }
+
+    .requirement-help {
+        margin-top: 6px;
+        color: #89918b;
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .requirement-field ul.errorlist {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        color: #873d48;
+        font-size: 11px;
+    }
+
+    .requirement-error-summary {
+        margin-bottom: 24px;
+        padding: 15px 17px;
+        border: 1px solid #ead4d8;
+        border-left: 3px solid #873d48;
+        background: #faf1f2;
+        color: #873d48;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .requirement-error-summary strong {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 800;
+    }
+
+    .requirement-error-summary ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .requirement-profile-panel {
+        padding: 18px;
+        border: 1px solid #e0e6e0;
+        background: #f6f8f5;
+    }
+
+    .requirement-profile-panel > label {
+        display: block;
+        margin-bottom: 6px;
+        color: #173d32;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .requirement-profile-panel > p {
+        margin-bottom: 14px;
+        color: #778078;
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .requirement-profile-panel .grid {
+        gap: 12px;
+    }
+
+    .requirement-profile-panel input[type="checkbox"] {
+        accent-color: #173d32;
+    }
+
+    .requirement-profile-panel label {
+        color: #526057;
+    }
+
+    .requirement-condition-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .requirement-checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        min-height: 48px;
+        padding: 13px;
+        border: 1px solid #e0e6e0;
+        background: #ffffff;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .requirement-checkbox:hover {
+        border-color: #a9bbb0;
+        background: #f8faf7;
+    }
+
+    .requirement-checkbox input {
+        flex-shrink: 0;
+        margin-top: 2px;
+        accent-color: #173d32;
+    }
+
+    .requirement-checkbox span {
+        color: #526057;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .requirement-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 23px;
+        margin-top: 12px;
+        border-top: 1px solid #e5eae5;
+    }
+
+    .requirement-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 41px;
+        padding: 10px 20px;
+        border: 1px solid transparent;
+        border-radius: 2px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .requirement-button-cancel {
+        border-color: #d8dfd9;
+        background: #ffffff;
+        color: #526057;
+    }
+
+    .requirement-button-cancel:hover {
+        background: #f4f6f3;
+        color: #173d32;
+    }
+
+    .requirement-button-save {
+        border-color: #173d32;
+        background: #173d32;
+        color: #ffffff;
+    }
+
+    .requirement-button-save:hover {
+        border-color: #102c25;
+        background: #102c25;
+    }
+
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        height: 40px !important;
+        border: 1px solid #d8dfd9 !important;
+        border-radius: 2px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 11px !important;
+        color: #29362e !important;
+        font-size: 12px;
+        line-height: 38px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+    }
+
+    .select2-container--default.select2-container--focus .select2-selection--single {
+        border-color: #173d32 !important;
+    }
+
+    @media (max-width: 650px) {
+        .requirement-form {
+            padding: 19px;
+        }
+
+        .requirement-title {
+            font-size: 20px;
+        }
+
+        .requirement-grid,
+        .requirement-condition-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .requirement-field-full {
+            grid-column: auto;
+        }
+
+        .requirement-actions {
+            flex-direction: column-reverse;
+        }
+
+        .requirement-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="requirement-page">
+
+    <!-- PAGE HEADER -->
+    <div class="requirement-heading">
+
+        <a
+            href="{% url 'manage_checklist' %}"
+            class="requirement-back"
+            aria-label="Back to checklist"
+        >
             <i data-lucide="arrow-left" class="w-4 h-4"></i>
         </a>
-        <h2 class="text-xl font-bold text-slate-800">{% if is_edit %}Edit{% else %}Add{% endif %} Document Requirement</h2>
+
+        <div>
+            <div class="requirement-eyebrow">
+                Document Management
+            </div>
+
+            <h2 class="requirement-title">
+                {% if is_edit %}Edit{% else %}Add{% endif %} Document Requirement
+            </h2>
+
+            <p class="requirement-subtitle">
+                Configure where this document applies and how applicants should provide it.
+            </p>
+        </div>
+
     </div>
 
-    <form method="post" class="bg-white shadow-sm border border-slate-200 rounded-xl p-6 md:p-8 space-y-6">
+    <form method="post" class="requirement-form">
         {% csrf_token %}
 
+        <!-- FORM ERRORS -->
         {% if form.errors %}
-            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
-                <strong class="block mb-1">Please fix the errors below:</strong>
-                <ul class="list-disc list-inside">
+            <div class="requirement-error-summary" role="alert">
+
+                <strong>Please review the following errors:</strong>
+
+                <ul>
                     {% for field, errors in form.errors.items %}
-                        {% for error in errors %}<li>{{ field|title }}: {{ error }}</li>{% endfor %}
+                        {% for error in errors %}
+                            <li>{{ field|title }}: {{ error }}</li>
+                        {% endfor %}
                     {% endfor %}
                 </ul>
+
             </div>
         {% endif %}
 
-        <div class="grid md:grid-cols-2 gap-5">
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Country *</label>
-                {{ form.country }}
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Visa Type *</label>
-                {{ form.visa_type }}
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Category</label>
-                {{ form.category }}
-            </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Document Title *</label>
-                {{ form.title }}
-            </div>
-        </div>
+        <!-- 01: APPLICABILITY -->
+        <section class="requirement-section">
 
-        <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Description</label>
-            {{ form.description }}
-        </div>
+            <div class="requirement-section-heading">
+                <span class="requirement-section-number">01</span>
 
-        <div class="grid md:grid-cols-3 gap-5">
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Document Type Library</label>
-                {{ form.document_type }}
+                <div>
+                    <h3 class="requirement-section-title">
+                        Applicability
+                    </h3>
+
+                    <p class="requirement-section-description">
+                        Define the destination, visa category, and document identity.
+                    </p>
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Requirement Level</label>
-                {{ form.requirement_type }}
+
+            <div class="requirement-grid">
+
+                <div class="requirement-field">
+                    <label>Country *</label>
+                    {{ form.country }}
+                    {{ form.country.errors }}
+                </div>
+
+                <div class="requirement-field">
+                    <label>Visa Type</label>
+                    {{ form.visa_type }}
+                    {{ form.visa_type.errors }}
+                </div>
+
+                <div class="requirement-field">
+                    <label>Visa Category</label>
+                    {{ form.category }}
+                    {{ form.category.errors }}
+                </div>
+
+                <div class="requirement-field">
+                    <label>Document Title *</label>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+
+                <div class="requirement-field requirement-field-full">
+                    <label>Description / Applicant Instructions</label>
+                    {{ form.description }}
+                    {{ form.description.errors }}
+                </div>
+
+                <div class="requirement-field requirement-field-full">
+
+                    <div class="requirement-profile-panel">
+
+                        <label>Applicable Applicant Profiles</label>
+
+                        <p>
+                            Select one or more profiles. Leave all unchecked
+                            to apply this requirement to every profile.
+                        </p>
+
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                            {{ form.required_for_profiles }}
+                        </div>
+
+                        {{ form.required_for_profiles.errors }}
+
+                    </div>
+
+                </div>
+
             </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Allowed Extensions</label>
-                {{ form.allowed_extensions }}
+
+        </section>
+
+        <!-- 02: REQUIREMENT SETTINGS -->
+        <section class="requirement-section">
+
+            <div class="requirement-section-heading">
+                <span class="requirement-section-number">02</span>
+
+                <div>
+                    <h3 class="requirement-section-title">
+                        Requirement Settings
+                    </h3>
+
+                    <p class="requirement-section-description">
+                        Specify the document type and requirement level.
+                    </p>
+                </div>
             </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Max Size (KB)</label>
-                {{ form.max_file_size_kb }}
+
+            <div class="requirement-grid">
+
+                <div class="requirement-field">
+                    <label>Document Type</label>
+                    {{ form.document_type }}
+                    {{ form.document_type.errors }}
+                </div>
+
+                <div class="requirement-field">
+                    <label>Requirement Level *</label>
+                    {{ form.requirement_type }}
+                    {{ form.requirement_type.errors }}
+                </div>
+
+                <div
+                    id="conditional-instructions-wrapper"
+                    class="requirement-field requirement-field-full"
+                >
+                    <label>Conditional Instructions</label>
+
+                    {{ form.conditional_instructions }}
+
+                    <p class="requirement-help">
+                        Explain when this document is required, for example:
+                        only when the applicant has a sponsor.
+                    </p>
+
+                    {{ form.conditional_instructions.errors }}
+                </div>
+
             </div>
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Sort Order</label>
-                {{ form.sort_order }}
+
+        </section>
+
+        <!-- 03: APPLICANT CONDITIONS -->
+        <section class="requirement-section">
+
+            <div class="requirement-section-heading">
+                <span class="requirement-section-number">03</span>
+
+                <div>
+                    <h3 class="requirement-section-title">
+                        Applicant Conditions
+                    </h3>
+
+                    <p class="requirement-section-description">
+                        Control when this requirement is displayed to applicants.
+                    </p>
+                </div>
             </div>
-            <div class="flex items-center mt-6">
-                <label class="flex items-center gap-2 cursor-pointer bg-slate-50 px-4 py-2 rounded-lg border border-slate-200">
-                    {{ form.is_active }} <span class="text-sm font-semibold text-slate-700">Active</span>
+
+            <div class="requirement-condition-grid">
+
+                <label class="requirement-checkbox">
+                    {{ form.requires_sponsor }}
+
+                    <span>
+                        Only when applicant has a sponsor
+                    </span>
                 </label>
-            </div>
-        </div>
 
-        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
-            <label class="block text-sm font-semibold text-slate-700 mb-3">Required For Profiles (Leave empty for All)</label>
-            <div class="grid grid-cols-2 gap-3 text-sm">
-                {{ form.required_for_profiles }}
-            </div>
-        </div>
+                <label class="requirement-checkbox">
+                    {{ form.requires_children }}
 
-        <div class="pt-6 border-t border-slate-200 flex justify-end gap-3">
-            <a href="{% url 'manage_checklist' %}" class="px-6 py-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition-colors">Cancel</a>
-            <button type="submit" class="bg-primary hover:bg-primary-dark text-white px-8 py-2.5 rounded-lg font-medium transition-colors shadow-sm">
+                    <span>
+                        Only when applicant has children
+                    </span>
+                </label>
+
+                <div class="requirement-field">
+                    <label>Marital Status Condition</label>
+                    {{ form.requires_marital_status }}
+                    {{ form.requires_marital_status.errors }}
+                </div>
+
+            </div>
+
+            <p class="requirement-help">
+                These conditions restrict when the requirement appears.
+                Do not use them as a substitute for a clear conditional instruction.
+            </p>
+
+        </section>
+
+        <!-- 04: UPLOAD RULES AND VISIBILITY -->
+        <section class="requirement-section">
+
+            <div class="requirement-section-heading">
+                <span class="requirement-section-number">04</span>
+
+                <div>
+                    <h3 class="requirement-section-title">
+                        Upload Rules and Visibility
+                    </h3>
+
+                    <p class="requirement-section-description">
+                        Set accepted file formats, size limits, and display options.
+                    </p>
+                </div>
+            </div>
+
+            <div class="requirement-grid">
+
+                <div class="requirement-field">
+                    <label>Allowed File Extensions</label>
+                    {{ form.allowed_extensions }}
+                    {{ form.allowed_extensions.errors }}
+                </div>
+
+                <div class="requirement-field">
+                    <label>Maximum File Size (KB)</label>
+                    {{ form.max_file_size_kb }}
+                    {{ form.max_file_size_kb.errors }}
+                </div>
+
+                <div class="requirement-field">
+                    <label>Display Order</label>
+                    {{ form.sort_order }}
+                    {{ form.sort_order.errors }}
+                </div>
+
+            </div>
+
+            <div class="requirement-condition-grid" style="margin-top: 20px;">
+
+                <label class="requirement-checkbox">
+                    {{ form.is_active }}
+
+                    <span>
+                        Requirement active
+                    </span>
+                </label>
+
+                <label class="requirement-checkbox">
+                    {{ form.visible_to_client }}
+
+                    <span>
+                        Visible on public application form
+                    </span>
+                </label>
+
+            </div>
+
+        </section>
+
+        <!-- FORM ACTIONS -->
+        <div class="requirement-actions">
+
+            <a
+                href="{% url 'manage_checklist' %}"
+                class="requirement-button requirement-button-cancel"
+            >
+                Cancel
+            </a>
+
+            <button
+                type="submit"
+                class="requirement-button requirement-button-save"
+            >
                 Save Requirement
             </button>
+
         </div>
+
     </form>
+
 </div>
+
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    if (typeof jQuery === "undefined" || !jQuery.fn.select2) return;
 
-    jQuery("#id_country").select2({ placeholder: "Search country…", allowClear: true, width: "100%" });
-    jQuery("#id_visa_type").select2({ placeholder: "Search visa type…", allowClear: true, width: "100%" });
-    jQuery("#id_document_type").select2({ placeholder: "Search document type…", allowClear: true, width: "100%" });
-    jQuery("#id_category").select2({ placeholder: "Select category", allowClear: true, width: "100%" });
+    if (typeof jQuery !== "undefined" && jQuery.fn.select2) {
+
+        jQuery("#id_country").select2({
+            placeholder: "Search country...",
+            allowClear: true,
+            width: "100%"
+        });
+
+        jQuery("#id_visa_type").select2({
+            placeholder: "Search visa type...",
+            allowClear: true,
+            width: "100%"
+        });
+
+        jQuery("#id_document_type").select2({
+            placeholder: "Search document type...",
+            allowClear: true,
+            width: "100%"
+        });
+
+        jQuery("#id_category").select2({
+            placeholder: "Select category",
+            allowClear: true,
+            width: "100%"
+        });
+
+    }
+
+    const requirementType = document.getElementById("id_requirement_type");
+    const instructions = document.getElementById("conditional-instructions-wrapper");
+
+    function updateConditionalInstructions() {
+
+        if (!requirementType || !instructions) {
+            return;
+        }
+
+        instructions.classList.toggle(
+            "hidden",
+            requirementType.value !== "conditional"
+        );
+
+    }
+
+    if (requirementType) {
+
+        requirementType.addEventListener(
+            "change",
+            updateConditionalInstructions
+        );
+
+        updateConditionalInstructions();
+
+    }
+
 });
 </script>
 {% endblock %}
