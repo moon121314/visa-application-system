@@ -8,6 +8,16 @@ Applicants can submit and track applications, while agency staff manage document
 
 **Jump to:** [Features](#features) | [Technology stack](#technology-stack) | [Windows setup](#windows-powershell-setup) | [Installation](#installation) | [Project structure](#project-structure)
 
+## Demo
+
+A blank visa application form running locally:
+
+![Visa application form](docs/visa-application-demo.png)
+
+## Local validation
+
+On Windows, using an existing virtual environment, `python manage.py check` reported no issues and `python manage.py test visa_app.tests.test_local_setup` passed 2 tests. A fresh install, the full test suite, OCR and external services were not verified in this check.
+
 ## Windows PowerShell setup
 
 Run these commands from the repository root:
