@@ -2,6 +2,12 @@
 
 Multi-tenant Django application for visa applications with an agency admin panel.
 
+Applicants can submit and track applications, while agency staff manage documents, requirements, and workflows. The project includes passport OCR assistance and OTP verification.
+
+**Stack:** Python, Django 5.2, SQLite (local), HTML, CSS, JavaScript, Tesseract OCR and Poppler.
+
+**Jump to:** [Features](#features) | [Technology stack](#technology-stack) | [Windows setup](#windows-powershell-setup) | [Installation](#installation) | [Project structure](#project-structure)
+
 ## Windows PowerShell setup
 
 Run these commands from the repository root:
